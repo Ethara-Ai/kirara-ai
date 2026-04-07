@@ -31,9 +31,7 @@ class ScopeRegistry(Registry):
 
     def get_scope(self, name: str) -> MemoryScope:
         """获取作用域实例"""
-        if name not in self._registry:
-            raise ValueError(f"Scope not found: {name}")
-        return Inject(self.container).create(self._registry[name])()
+        pass
 
 
 class ComposerRegistry(Registry):
@@ -41,9 +39,7 @@ class ComposerRegistry(Registry):
 
     def get_composer(self, name: str) -> MemoryComposer:
         """获取组合器实例"""
-        if name not in self._registry:
-            raise ValueError(f"Composer not found: {name}")
-        return Inject(self.container).create(self._registry[name])()
+        pass
 
 
 class DecomposerRegistry(Registry):
@@ -51,6 +47,4 @@ class DecomposerRegistry(Registry):
 
     def get_decomposer(self, name: str) -> MemoryDecomposer:
         """获取解析器实例"""
-        if name not in self._registry:
-            raise ValueError(f"Decomposer not found: {name}")
-        return Inject(self.container).create(self._registry[name])()
+        pass

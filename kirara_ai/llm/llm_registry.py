@@ -68,7 +68,7 @@ class LLMBackendRegistry:
         获取所有已注册的适配器类型
         :return: 适配器类型列表
         """
-        return list(self._adapters.keys())
+        pass
 
     def get_all_adapters(self) -> Dict[str, Type[LLMBackendAdapter]]:
         """

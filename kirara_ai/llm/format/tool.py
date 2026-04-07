@@ -39,7 +39,7 @@ class Function(BaseModel):
     @classmethod
     # pydantic 官网建议将 @classmethod 放在下面。因为python装饰器执行顺序是由下到上。
     def convert_arguments(cls, v: Optional[Union[str, dict]]) -> Optional[dict]:
-        return json.loads(v) if isinstance(v, str) else v
+        pass
 
 class ToolCall(BaseModel):
     # call id，对应 LLMToolCallContent 的 id
@@ -104,4 +104,4 @@ class Tool(BaseModel):
     
     @field_serializer("invokeFunc")
     def serialize_invoke_func(self, invoke_func: CallableWrapper[ToolInvokeFunc]) -> str:
-        return "..."
+        pass

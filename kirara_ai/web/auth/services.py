@@ -58,9 +58,7 @@ class FileBasedAuthService(AuthService):
         return create_jwt_token(self.secret_key, expires_delta)
 
     def verify_token(self, token: str) -> bool:
-        from .utils import verify_jwt_token
-
-        return verify_jwt_token(token, self.secret_key)
+        pass
 
 
 class MockAuthService(AuthService):
@@ -82,4 +80,4 @@ class MockAuthService(AuthService):
         return "mock_token"
 
     def verify_token(self, token: str) -> bool:
-        return token == "mock_token"
+        pass

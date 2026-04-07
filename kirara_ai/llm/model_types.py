@@ -61,7 +61,7 @@ class LLMAbility(ModelAbility):
         """
         检查模型是否具备指定能力
         """
-        return (self.value & ability) == ability
+        pass
 
 
 class EmbeddingModelAbility(ModelAbility):
@@ -79,7 +79,7 @@ class EmbeddingModelAbility(ModelAbility):
         """
         检查模型是否具备指定能力
         """
-        return (self.value & ability) == ability
+        pass
 
 
 class ImageModelAbility(ModelAbility):
@@ -97,7 +97,7 @@ class ImageModelAbility(ModelAbility):
         """
         检查模型是否具备指定能力
         """
-        return (self.value & ability) == ability    
+        pass
 
 class AudioModelAbility(ModelAbility):
     """
@@ -114,4 +114,4 @@ class AudioModelAbility(ModelAbility):
         """
         检查模型是否具备指定能力
         """
-        return (self.value & ability) == ability
+        pass

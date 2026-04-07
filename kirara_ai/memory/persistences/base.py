@@ -34,17 +34,7 @@ class AsyncMemoryPersistence:
         self.worker.start()
 
     def _worker(self):
-        while self.running:
-            try:
-                scope_key, entries = self.queue.get(timeout=1)
-                self.persistence.save(scope_key, entries)
-                self.queue.task_done()
-                logger.info(f"Saved {scope_key} with {len(entries)} entries")
-            except Empty:
-                continue
-            except Exception as e:
-                logger.error(f"Error saving memory: {e}")
-                continue
+        pass
 
     def load(self, scope_key: str) -> List[MemoryEntry]:
         return self.persistence.load(scope_key)

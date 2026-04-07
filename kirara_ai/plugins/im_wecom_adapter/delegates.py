@@ -67,13 +67,11 @@ class CorpWechatApiDelegate(WechatApiDelegate):
 
     async def send_text(self, app_id: str, user_id: str, text: str) -> Any:
         """发送企业微信文本消息"""
-        return self.client.message.send_text(app_id, user_id, text)
+        pass
 
     async def send_media(self, app_id: str, user_id: str, media_type: str, media_bytes: BytesIO) -> Any:
         """发送企业微信媒体消息"""
-        media_id = self.client.media.upload(media_type, media_bytes)["media_id"]
-        send_method = getattr(self.client.message, f"send_{media_type}")
-        return send_method(app_id, user_id, media_id)
+        pass
 
 
 class PublicWechatApiDelegate(WechatApiDelegate):
@@ -108,12 +106,8 @@ class PublicWechatApiDelegate(WechatApiDelegate):
 
     async def send_text(self, app_id: str, user_id: str, text: str) -> Any:
         """发送公众号文本消息"""
-        # 公众号API不需要app_id参数
-        return self.client.message.send_text(user_id, text)
+        pass
 
     async def send_media(self, app_id: str, user_id: str, media_type: str, media_bytes: BytesIO) -> Any:
         """发送公众号媒体消息"""
-        media_id = self.client.media.upload(media_type, media_bytes)["media_id"]
-        send_method = getattr(self.client.message, f"send_{media_type}")
-        # 公众号API不需要app_id参数
-        return send_method(user_id, media_id)
+        pass

@@ -26,8 +26,7 @@ class WorkflowDispatcher:
 
     def register_rule(self, rule: CombinedDispatchRule):
         """注册一个调度规则"""
-        self.dispatch_registry.register(rule)
-        self.logger.info(f"Registered dispatch rule: {rule}")
+        pass
 
     async def dispatch(self, source: IMAdapter, message: IMMessage):
         """

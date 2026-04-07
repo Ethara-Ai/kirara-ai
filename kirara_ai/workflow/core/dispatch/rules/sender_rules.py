@@ -45,9 +45,7 @@ class ChatSenderMatchRule(DispatchRule):
         return True
 
     def get_config(self) -> ChatSenderMatchRuleConfig:
-        return ChatSenderMatchRuleConfig(
-            sender_id=self.sender_id or "", sender_group=self.sender_group or ""
-        )
+        pass
 
     @classmethod
     def from_config(
@@ -87,9 +85,7 @@ class ChatSenderMismatchRule(DispatchRule):
         return True
 
     def get_config(self) -> ChatSenderMatchRuleConfig:
-        return ChatSenderMatchRuleConfig(
-            sender_id=self.sender_id or "", sender_group=self.sender_group or ""
-        )
+        pass
 
     @classmethod
     def from_config(
@@ -118,7 +114,7 @@ class ChatTypeMatchRule(DispatchRule):
         return message.sender.chat_type == self.chat_type
 
     def get_config(self) -> ChatTypeMatchRuleConfig:
-        return ChatTypeMatchRuleConfig(chat_type=self.chat_type.to_str()) # type: ignore
+        pass
 
     @classmethod
     def from_config(cls, config: ChatTypeMatchRuleConfig, workflow_registry: WorkflowRegistry, workflow_id: str) -> "ChatTypeMatchRule":

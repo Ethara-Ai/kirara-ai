@@ -23,10 +23,8 @@ class MediaCarrierRegistry:
     
     def get_provider(self, provider_name: str) -> MediaReferenceProvider:
         """获取媒体引用提供者实例"""
-        if provider_name not in self._providers:
-            raise ValueError(f"Provider not found: {provider_name}")
-        return self._providers[provider_name]
+        pass
     
     def get_all_providers(self) -> Dict[str, MediaReferenceProvider]:
         """获取所有媒体引用提供者实例"""
-        return self._providers
+        pass

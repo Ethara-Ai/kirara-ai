@@ -49,7 +49,7 @@ class IMManager:
         :param name: adapter 的名称
         :return: adapter 的类型
         """
-        return self.get_adapter_config(name).adapter
+        pass
 
     def has_adapter(self, name: str) -> bool:
         """
@@ -76,7 +76,7 @@ class IMManager:
         :param name: adapter 的名称
         :param config: adapter 的配置
         """
-        self.get_adapter_config(name).config = config.model_dump()
+        pass
 
     def delete_adapter(self, name: str):
         """

@@ -30,7 +30,7 @@ class FrpcPlugin(Plugin):
         # 注册中间件，将 frpc_manager 注入到请求上下文
         @frpc_bp.before_request
         async def inject_frpc_manager():
-            g.frpc_manager = self.frpc_manager
+            pass
     
     def on_start(self):
         # 挂载 API

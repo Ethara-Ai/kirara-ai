@@ -19,9 +19,7 @@ class SetVariableBlock(Block):
         self.container = container
 
     def execute(self, name: str, value: Any) -> Dict[str, Any]:
-        executor = self.container.resolve(WorkflowExecutor)
-        executor.set_variable(name, value)
-        return {}
+        pass
 
 
 class GetVariableBlock(Block):
@@ -36,13 +34,4 @@ class GetVariableBlock(Block):
         self.var_type = var_type
 
     def execute(self, name: str, default: Optional[T] = None) -> Dict[str, T]:
-        executor = self.container.resolve(WorkflowExecutor)
-        value = executor.get_variable(name, default)
-
-        # 类型检查
-        if value is not None and not isinstance(value, self.var_type):
-            raise TypeError(
-                f"Variable '{name}' must be of type {self.var_type}, got {type(value)}"
-            )
-
-        return {"value": value} # type: ignore
+        pass

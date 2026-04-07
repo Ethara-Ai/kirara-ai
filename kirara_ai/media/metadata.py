@@ -62,21 +62,9 @@ class MediaMetadata:
     @property
     def mime_type(self) -> str:
         """获取 MIME 类型"""
-        return f"{self.media_type.value}/{self.format}"
+        pass
     
     @classmethod
     def from_dict(cls, data: Dict[str, Any]) -> 'MediaMetadata':
         """从字典创建元数据"""
-        return cls(
-            media_id=data["media_id"],
-            media_type=MediaType(data["media_type"]),
-            format=data["format"],
-            size=data.get("size"),
-            created_at=datetime.fromisoformat(data["created_at"]),
-            source=data.get("source"),
-            description=data.get("description"),
-            tags=data.get("tags", []),
-            references=set(data.get("references", [])),
-            url=data.get("url"),
-            path=data.get("path")
-        ) 
+        pass

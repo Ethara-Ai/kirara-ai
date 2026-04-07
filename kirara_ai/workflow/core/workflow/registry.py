@@ -21,28 +21,7 @@ class WorkflowRegistry:
     @classmethod
     def get_workflow_path(cls, group_id: str, workflow_id: str) -> str:
         """获取工作流文件路径"""
-        group_dir = os.path.join(cls.WORKFLOWS_DIR, group_id)
-        final_path = os.path.join(group_dir, f"{workflow_id}.yaml")
-        if (
-            os.path.commonprefix((os.path.realpath(final_path), cls.WORKFLOWS_DIR))
-            != cls.WORKFLOWS_DIR
-        ):
-            raise ValueError("Invalid workflow path")
-
-        # check is valid path symbols
-        if not re.match(r"^[a-zA-Z0-9_-]+$", workflow_id):
-            invalid_chars = re.findall(r"[^a-zA-Z0-9_-]", workflow_id)
-            raise ValueError(
-                f"Invalid symbols in workflow path: {''.join(invalid_chars)}"
-            )
-        if not re.match(r"^[a-zA-Z0-9_-]+$", group_id):
-            invalid_chars = re.findall(r"[^a-zA-Z0-9_-]", group_id)
-            raise ValueError(
-                f"Invalid symbols in workflow path: {''.join(invalid_chars)}"
-            )
-        if not os.path.exists(group_dir):
-            os.makedirs(group_dir)
-        return final_path
+        pass
 
     def unregister(self, group_id: str, workflow_id: str):
         """注销一个工作流"""

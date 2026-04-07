@@ -16,5 +16,4 @@ class ExtractChatSender(Block):
     outputs = {"sender": Output("sender", "消息发送者", ChatSender, "消息发送者")}
 
     def execute(self, **kwargs) -> Dict[str, Any]:
-        msg = self.container.resolve(IMMessage)
-        return {"sender": msg.sender}
+        pass

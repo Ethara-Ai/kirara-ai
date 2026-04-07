@@ -29,13 +29,11 @@ WECOM_TEMP_DIR = os.path.join(os.getcwd(), 'data', 'temp', 'wecom')
 WEBHOOK_URL_PREFIX = "/im/webhook/wechat"
 
 def make_webhook_url():
-    return f"{WEBHOOK_URL_PREFIX}/{str(uuid.uuid4())[:8]}"
+    pass
 
 
 def auto_generate_webhook_url(s: dict):
-    s["readOnly"] = True
-    s["default"] = make_webhook_url()
-    s["textType"] = True
+    pass
 
 
 class WecomConfig(BaseModel):
@@ -80,7 +78,7 @@ class WeComUtils:
 
     @property
     def access_token(self) -> Optional[str]:
-        return self.client.access_token
+        pass
 
     async def download_and_save_media(self, media_id: str, file_name: str) -> Optional[str]:
         """下载并保存媒体文件到本地"""
@@ -166,75 +164,12 @@ class WecomAdapter(IMAdapter):
         @self.app.get(webhook_url)
         async def handle_check_request(request: Request):
             """处理 GET 请求"""
-            if not self.is_running:
-                self.logger.warning("Wecom-Adapter is not running, skipping check request.")
-                raise HTTPException(status_code=404)
-            
-            assert self.api_delegate is not None
-
-            signature = request.query_params.get("msg_signature", "")
-            if not signature:
-                signature = request.query_params.get("signature", "")
-            timestamp = request.query_params.get("timestamp", "")
-            nonce = request.query_params.get("nonce", "")
-            echo_str = request.query_params.get("echostr", "")
-
-            try:
-                echo_str = self.api_delegate.check_signature(
-                    signature, timestamp, nonce, echo_str
-                )
-                return Response(content=echo_str, media_type="text/plain")
-            except InvalidSignatureException:
-                self.logger.error("failed to check signature, please check your settings.")
-                raise HTTPException(status_code=403)
+            pass
 
         @self.app.post(webhook_url)
         async def handle_message(request: Request):
             """处理 POST 请求"""
-            if not self.is_running:
-                self.logger.warning("Wecom-Adapter is not running, skipping message request.")
-                raise HTTPException(status_code=404)
-            
-            assert self.api_delegate is not None
-            assert self.wecom_utils is not None
-            
-            signature = request.query_params.get("msg_signature", "")
-            if not signature:
-                signature = request.query_params.get("signature", "")
-            timestamp = request.query_params.get("timestamp", "")
-            nonce = request.query_params.get("nonce", "")
-            try:
-                msg_str = self.api_delegate.decrypt_message(
-                    await request.body(), signature, timestamp, nonce
-                )
-            except InvalidSignatureException:
-                self.logger.error("failed to check signature, please check your settings.")
-                raise HTTPException(status_code=403)
-            msg: BaseMessage = self.api_delegate.parse_message(msg_str)
-
-            if msg.id in self.reply_tasks:
-                self.logger.debug(f"skip processing due to duplicate msgid: {msg.id}")
-                reply = await self.reply_tasks[msg.id]
-                del self.reply_tasks[msg.id]
-                return Response(content=create_reply(reply, msg, render=True), media_type="text/xml")
-
-            # 预处理媒体消息
-            media_path = None
-            if msg.type in ["voice", "video", "file"]:
-                media_id = msg.media_id
-                file_name = f"temp_{msg.type}_{media_id}.{msg.type}"
-                media_path = await self.wecom_utils.download_and_save_media(media_id, file_name)
-
-            # 转换消息
-            message = await self.convert_to_message(msg, media_path)
-            self.reply_tasks[msg.id] = asyncio.Future() # type: ignore
-            
-            message.sender.raw_metadata["reply"] = self.reply_tasks[msg.id] # type: ignore
-            # 分发消息
-            asyncio.create_task(self.dispatcher.dispatch(self, message))
-            reply = await message.sender.raw_metadata["reply"]
-            del message.sender.raw_metadata["reply"]
-            return Response(content=create_reply(reply, msg, render=True), media_type="text/xml")
+            pass
 
     async def convert_to_message(self, raw_message: Any, media_path: Optional[str] = None) -> IMMessage:
         """将企业微信消息转换为统一消息格式"""
@@ -273,52 +208,15 @@ class WecomAdapter(IMAdapter):
 
     async def _send_text(self, user_id: str, text: str):
         """发送文本消息"""
-        assert self.api_delegate is not None
-        try:
-            return await self.api_delegate.send_text(self.config.app_id, user_id, text)
-        except Exception as e:
-            self.logger.error(f"Failed to send text message: {e}")
-            raise e
+        pass
 
     async def _send_media(self, user_id: str, media_data: str, media_type: str):
         """发送媒体消息的通用方法"""
-        assert self.api_delegate is not None
-        try:
-            media_bytes = BytesIO(base64.b64decode(media_data))
-            return await self.api_delegate.send_media(self.config.app_id, user_id, media_type, media_bytes)
-        except Exception as e:
-            self.logger.error(f"Failed to send {media_type} message: {e}")
-            raise e
+        pass
 
     async def send_message(self, message: IMMessage, recipient: ChatSender):
         """发送消息到企业微信"""
-        user_id = recipient.user_id
-        res = None
-
-        try:
-            for element in message.message_elements:
-                if isinstance(element, TextMessage) and element.text:
-                    res = await self._send_text(user_id, element.text)
-                elif isinstance(element, ImageMessage) and element.url:
-                    res = await self._send_media(user_id, element.url, "image")
-                elif isinstance(element, VoiceMessage) and element.url:
-                    res = await self._send_media(user_id, element.url, "voice")
-                elif isinstance(element, VideoElement) and element.path:
-                    res = await self._send_media(user_id, element.path, "video")
-                elif isinstance(element, FileElement) and element.path:
-                    res = await self._send_media(user_id, element.path, "file")
-            if res:
-                print(res)
-            if recipient.raw_metadata and "reply" in recipient.raw_metadata:
-                recipient.raw_metadata["reply"].set_result(None)
-        except Exception as e:
-            if 'Error code: 48001' in str(e):
-                # 未开通主动回复能力
-                if recipient.raw_metadata and "reply" in recipient.raw_metadata:
-                    self.logger.warning("未开通主动回复能力，将采用被动回复消息 API，此模式下只能回复一条消息。")
-                    recipient.raw_metadata["reply"].set_result(message.content)
-                else:
-                    self.logger.warning("未开通主动回复能力，且不在上下文中，无法发送消息。")
+        pass
 
     async def _start_standalone_server(self):
         """启动服务"""

@@ -32,9 +32,7 @@ class LLMReRankRequest(BaseModel):
     @model_validator(mode="after") # mode 为 before 时其用法与after完全不同，注意看官网文档
     # 这里不用after是为了等pydantic赋值默认值后检查
     def check(self) -> Self:
-        if self.sort and not self.return_documents:
-            raise ValueError("Cannot sort server responses when return_documents is False.")
-        return self
+        pass
     
 class ReRankerContent(BaseModel):
     """
@@ -64,6 +62,4 @@ class LLMReRankResponse(BaseModel):
 
     @model_validator(mode="after") # 当mode为after时，其发生在class实例化完成后，所以其为实例方法
     def sort_content(self) -> Self:
-        if self.sort:
-            self.contents = sorted(self.contents, key= lambda x: x.score, reverse=True)
-        return self
+        pass

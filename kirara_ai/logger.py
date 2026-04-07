@@ -77,50 +77,11 @@ class LogBroadcaster:
     
     def _setup_log_handler(self):
         """设置日志处理器"""
-        def log_sink(message):
-            # 格式化日志消息
-            # with {tag<12}
-            tag = message.record["extra"]["tag"]
-            log_entry = {
-                "type": "log",
-                "level": message.record["level"].name,
-                "content": message.record['message'],
-                "timestamp": datetime.now().isoformat(),
-                "tag": tag
-            }
-            
-            if message.record.get('exception'):
-                exception = message.record['exception']
-                if exception.value:
-                    log_entry["content"] += "\n" + '\n'.join(traceback.format_exception(exception.value))
-            
-            # 保存到最近日志
-            _recent_logs.append(log_entry)
-            
-            # 广播到所有订阅者
-            self._broadcast_log(log_entry)
-        
-        # 添加日志处理器
-        _global_logger.add(
-            sink=log_sink,
-            format=log_format,
-            level="INFO",
-            colorize=False,
-        )
+        pass
     
     def _broadcast_log(self, log_entry: Dict):
         """广播日志到所有订阅者"""
-        to_remove = []
-        for subscriber_id, callback in self._subscribers.items():
-            try:
-                callback(log_entry)
-            except Exception:
-                # 如果发送失败，标记该订阅者为断开
-                to_remove.append(subscriber_id)
-        
-        # 移除断开的订阅者
-        for subscriber_id in to_remove:
-            self.unsubscribe(subscriber_id)
+        pass
     
     def subscribe(self, callback: LogBroadcasterCallback) -> int:
         """
@@ -128,10 +89,7 @@ class LogBroadcaster:
         :param callback: 回调函数，接收日志条目并处理
         :return: 订阅者ID，用于后续取消订阅
         """
-        subscriber_id = self._next_id
-        self._next_id += 1
-        self._subscribers[subscriber_id] = callback
-        return subscriber_id
+        pass
     
     def unsubscribe(self, subscriber_id: int) -> bool:
         """
@@ -139,17 +97,14 @@ class LogBroadcaster:
         :param subscriber_id: 订阅者ID
         :return: 是否成功取消订阅
         """
-        if subscriber_id in self._subscribers:
-            del self._subscribers[subscriber_id]
-            return True
-        return False
+        pass
     
     def send_recent_logs(self, callback: LogBroadcasterCallback):
         """
         发送最近的日志到指定回调
         :param callback: 回调函数，接收日志条目并处理
         """
-        callback(list(_recent_logs))
+        pass
 
 # WebSocket日志处理器，作为LogBroadcaster的一个应用
 class WebSocketLogHandler:
@@ -164,19 +119,7 @@ class WebSocketLogHandler:
         添加WebSocket连接
         :param ws: WebSocket连接对象
         """
-        # 创建回调函数
-        def send_to_ws(log_entries: List[Dict] | Dict):
-            loop.create_task(ws.send(json.dumps(log_entries)))
-        
-        # 获取日志广播器实例
-        broadcaster = LogBroadcaster()
-        
-        # 先发送最近的日志
-        broadcaster.send_recent_logs(send_to_ws)
-        
-        # 订阅新日志
-        subscriber_id = broadcaster.subscribe(send_to_ws)
-        cls._websockets[ws] = subscriber_id
+        pass
     
     @classmethod
     def remove_websocket(cls, ws):
@@ -184,10 +127,7 @@ class WebSocketLogHandler:
         移除WebSocket连接
         :param ws: WebSocket连接对象
         """
-        if ws in cls._websockets:
-            # 取消订阅
-            LogBroadcaster().unsubscribe(cls._websockets[ws])
-            del cls._websockets[ws]
+        pass
 
 # 初始化日志广播器
 def init_log_broadcaster():
@@ -210,7 +150,7 @@ class HypercornLoggerWrapper:
         self.logger = logger
 
     def critical(self, message: str, *args: Any, **kwargs: Any) -> None:
-        self.logger.critical(message, *args, **kwargs)
+        pass
 
     def error(self, message: str, *args: Any, **kwargs: Any) -> None:
         self.logger.error(message, *args, **kwargs)
@@ -227,10 +167,10 @@ class HypercornLoggerWrapper:
         self.logger.debug(message, *args, **kwargs)
 
     def exception(self, message: str, *args: Any, **kwargs: Any) -> None:
-        self.logger.exception(message, *args, **kwargs)
+        pass
 
     def log(self, level: int, message: str, *args: Any, **kwargs: Any) -> None:
-        self.logger.log(level, message, *args, **kwargs)
+        pass
 
 
 def get_async_logger(tag: str):
@@ -239,4 +179,4 @@ def get_async_logger(tag: str):
     :param tag: 日志标签
     :return: 日志记录器
     """
-    return HypercornLoggerWrapper(_global_logger.bind(tag=tag))
+    pass

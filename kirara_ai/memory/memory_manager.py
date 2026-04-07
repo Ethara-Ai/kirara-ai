@@ -48,18 +48,7 @@ class MemoryManager(MediaReferenceProvider[List[MemoryEntry]]):
 
     def _init_persistence(self):
         """初始化持久化层"""
-        persistence_type = self.config.persistence.type
-
-        if persistence_type == "file":
-            storage_dir = self.config.persistence.file["storage_dir"]
-            self.persistence = FileMemoryPersistence(storage_dir)
-        elif persistence_type == "redis":
-            redis_config = self.config.persistence.redis
-            self.persistence = RedisMemoryPersistence(**redis_config)
-        else:
-            raise ValueError(f"Unsupported persistence type: {persistence_type}")
-
-        self.persistence = AsyncMemoryPersistence(self.persistence)
+        pass
 
     def register_scope(self, name: str, scope_class: Type[MemoryScope]):
         """注册新的作用域类型"""
@@ -75,27 +64,7 @@ class MemoryManager(MediaReferenceProvider[List[MemoryEntry]]):
 
     def store(self, scope: MemoryScope, entry: MemoryEntry, extra_identifier: Optional[str] = None) -> None:
         """存储新的记忆"""
-        scope_key = scope.get_scope_key(entry.sender)
-        if extra_identifier is not None:
-            scope_key = f"{extra_identifier}-{scope_key}"
-
-        if scope_key not in self.memories:
-            self.memories[scope_key] = self.persistence.load(scope_key)
-
-        self.memories[scope_key].append(entry)
-        self._register_media_reference(entry, scope_key)
-
-        # 限制记忆条目数量
-        if len(self.memories[scope_key]) > self.config.max_entries:
-            # 移除旧记忆的媒体引用
-            removed_entries = self.memories[scope_key][:-self.config.max_entries]
-            unremoved_entries = self.memories[scope_key][-self.config.max_entries:]
-            self._remove_media_references(removed_entries, unremoved_entries, scope_key)
-                
-            # 裁剪记忆列表
-            self.memories[scope_key] = unremoved_entries
-
-        self.persistence.save(scope_key, self.memories[scope_key])
+        pass
 
     def query(self, scope: MemoryScope, sender: ChatSender, extra_identifier: Optional[str] = None) -> List[MemoryEntry]:
         """查询历史记忆"""
@@ -134,36 +103,17 @@ class MemoryManager(MediaReferenceProvider[List[MemoryEntry]]):
             scope: 记忆作用域
             sender: 发送者标识
         """
-        scope_key = scope.get_scope_key(sender)
-        # 移除媒体引用
-        if scope_key not in self.memories:
-            return
-        self._remove_media_references(self.memories[scope_key], [], scope_key)
-        # 清空内存中的记录
-        self.memories[scope_key] = []
-
-        # 保存空记录到持久化层
-        self.persistence.save(scope_key, [])
+        pass
 
     def get_reference_owner(self, reference_key: str) -> Optional[List[MemoryEntry]]:
         """获取引用所有者"""
-        if reference_key not in self.memories:
-                self.memories[reference_key] = self.persistence.load(reference_key)
-        return self.memories.get(reference_key)
+        pass
     
     def _register_media_reference(self, entry: MemoryEntry, reference_key: str) -> None:
         """注册媒体引用"""
-        media_carrier = self.container.resolve(MediaCarrierService)
-        for media_id in entry.metadata.get("_media_ids", []):
-            media_carrier.register_reference(media_id, "memory", reference_key)
+        pass
 
     def _remove_media_references(self, removed_entries: List[MemoryEntry], unremoved_entries: List[MemoryEntry], reference_key: str) -> None:
         """移除媒体引用"""
-        media_carrier = self.container.resolve(MediaCarrierService)
-        # 确保 id 没有在  unremoved_entries 中
-        removed_media_ids = [media_id for entry in removed_entries for media_id in entry.metadata.get("_media_ids", [])]
-        unremoved_media_ids = [media_id for entry in unremoved_entries for media_id in entry.metadata.get("_media_ids", [])]
-        for media_id in removed_media_ids:
-            if media_id not in unremoved_media_ids:
-                media_carrier.remove_reference(media_id, "memory", reference_key)
+        pass
 

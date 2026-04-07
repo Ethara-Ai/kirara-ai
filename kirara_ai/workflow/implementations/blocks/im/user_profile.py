@@ -27,16 +27,4 @@ class QueryUserProfileBlock(Block):
         self, chat_sender: ChatSender, im_adapter: Optional[IMAdapter] = None
     ) -> Dict[str, Any]:
         # 如果没有提供 im_adapter，则从容器中获取默认的
-        if im_adapter is None:
-            im_adapter = self.container.resolve(IMAdapter)
-
-        # 检查 im_adapter 是否实现了 UserProfileAdapter 协议
-        if not isinstance(im_adapter, UserProfileAdapter):
-            raise TypeError(
-                f"IM Adapter {type(im_adapter)} does not support user profile querying"
-            )
-
-        # 同步调用异步方法（在工作流执行器中会被正确处理）
-        profile = asyncio.run(im_adapter.query_user_profile(chat_sender))  # type: ignore
-
-        return {"profile": profile}
+        pass

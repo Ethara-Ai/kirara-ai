@@ -122,12 +122,7 @@ class DependencyContainer:
         Raises:
             KeyError: {key}在当前容器和父容器中都不存在时抛出
         """
-        if key in self.registry:
-            del self.registry[key]
-        elif self.parent and recursive:
-            self.parent.destroy(key, recursive)
-        else: 
-            raise KeyError(f"Cannot destroy dependency {key} which is not found in registry or parent container's registry.")
+        pass
 
 
     def scoped(self):

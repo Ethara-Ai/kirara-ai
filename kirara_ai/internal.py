@@ -7,8 +7,7 @@ restart_flag = False
 
 
 def set_restart_flag():
-    global restart_flag
-    restart_flag = True
+    pass
 
 def get_and_reset_restart_flag():
     global restart_flag

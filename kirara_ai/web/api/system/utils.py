@@ -83,40 +83,12 @@ async def download_file(url: str, temp_dir: str) -> tuple[str, str]:
 @lru_cache(maxsize=1)
 def get_cpu_info() -> str:
     """获取CPU信息，使用lru_cache进行缓存"""
-    try:
-        if sys.platform == 'win32':
-            # Windows 系统下获取 CPU 信息
-            result = subprocess.run(['wmic', 'cpu', 'get', 'name'], capture_output=True, text=True)
-            if result.returncode == 0:
-                cpu_info = result.stdout.strip().removeprefix('Name').strip()
-        else:
-            # Linux 系统下获取 CPU 信息
-            with open('/proc/cpuinfo', 'r') as f:
-                for line in f:
-                    if line.startswith('model name'):
-                        cpu_info = line.split(':')[1].strip()
-                        break
-        
-        return cpu_info if cpu_info else "Unknown"
-    except:
-        return "Unknown"
+    pass
 
 def get_memory_usage() -> dict:
     """获取内存使用情况"""
-    process = psutil.Process()
-    system_memory = psutil.virtual_memory()
-    process_mem = process.memory_full_info().uss
-    percent = system_memory.used / (system_memory.total)
-    return {
-        "percent": percent,
-        "total": system_memory.total / 1024 / 1024,  # MB
-        "free": system_memory.available / 1024 / 1024,  # MB
-        "used": process_mem / 1024 / 1024,  # MB
-    }
+    pass
 
 def get_cpu_usage() -> float:
     """获取CPU使用率"""
-    try:
-        return psutil.cpu_percent()
-    except:
-        return 0.0
+    pass

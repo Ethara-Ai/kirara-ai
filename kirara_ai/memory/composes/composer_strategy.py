@@ -13,8 +13,7 @@ from .xml_helper import XMLHelper
 
 def drop_think_part(text: str) -> str:
     """移除思考部分的文本"""
-    import re
-    return re.sub(r"(?:<think>[\s\S]*?</think>)?([\s\S]*)", r"\1", text, flags=re.DOTALL)
+    pass
 
 
 class MessageProcessor(ABC):
@@ -32,91 +31,42 @@ class TextMessageProcessor(MessageProcessor):
     """处理文本消息的策略"""
 
     def process(self, message: TextMessage, context: Dict) -> str:
-        return f"{message.to_plain()}\n"
+        pass
 
 
 class MediaMessageProcessor(MessageProcessor):
     """处理媒体消息的策略"""
 
     def process(self, message: MediaMessage, context: Dict) -> str:
-        media_ids = context.setdefault("media_ids", [])
-        media_ids.append(message.media_id)
-
-        desc = message.get_description()
-        tag = XMLHelper.create_xml_tag("media_msg", {"id": message.media_id, "desc": desc})
-        return f"{tag}\n"
+        pass
 
 
 class LLMChatTextContentProcessor(MessageProcessor):
     """处理LLM文本内容的策略"""
 
     def process(self, content: LLMChatTextContent, context: Dict) -> str:
-        return f"{drop_think_part(content.text)}\n"
+        pass
 
 
 class LLMChatImageContentProcessor(MessageProcessor):
     """处理LLM图像内容的策略"""
 
     def process(self, content: LLMChatImageContent, context: Dict) -> str:
-        media_ids = context.setdefault("media_ids", [])
-        media_ids.append(content.media_id)
-
-        media_manager = self.container.resolve(MediaManager)
-        media = media_manager.get_media(content.media_id)
-        desc = (media.description or "") if media else ""
-
-        tag = XMLHelper.create_xml_tag("media_msg", {"id": content.media_id, "desc": desc})
-        return f"{tag}\n"
+        pass
 
 
 class LLMToolCallContentProcessor(MessageProcessor):
     """处理LLM工具调用内容的策略"""
 
     def process(self, content: LLMToolCallContent, context: Dict) -> str:
-        tool_calls = context.setdefault("tool_calls", [])
-        tool_calls.append(content.model_dump())
-        # parameters 比较长，保存到 metadata 里。
-        tag = XMLHelper.create_xml_tag("function_call", {
-            "id": content.id,
-            "name": content.name
-        })
-        return f"{tag}\n"
+        pass
 
 
 class LLMToolResultContentProcessor(MessageProcessor):
     """处理LLM工具结果内容的策略"""
 
     def process(self, content: LLMToolResultContent, context: Dict) -> str:
-        tool_results = context.setdefault("tool_results", [])
-
-        tool_content = []
-        for item in content.content:
-            if isinstance(item, tools.TextContent):
-                tool_content.append({
-                    "type": "text",
-                    "text": item.text
-                })
-            elif isinstance(item, tools.MediaContent):
-                # 注册 media_id 引用
-                media_ids = context.setdefault("media_ids", [])
-                media_ids.append(item.media_id)
-                tool_content.append({
-                    "type": "media",
-                    "media_id": item.media_id
-                })
-        # content 比较长，保存到 metadata 里。
-        tool_results.append({
-            "id": content.id,
-            "name": content.name,
-            "isError": content.isError,
-            "content": tool_content
-        })
-        tag = XMLHelper.create_xml_tag("tool_result", {
-            "id": content.id,
-            "name": content.name,
-            "isError": str(content.isError)
-        })
-        return f"{tag}\n"
+        pass
 
 
 class IMMessageProcessor(MessageProcessor):
@@ -130,17 +80,7 @@ class IMMessageProcessor(MessageProcessor):
         }
 
     def process(self, message: IMMessage, context: Dict) -> str:
-        result = f"{message.sender.display_name} 说: \n"
-
-        for element in message.message_elements:
-            for process_type, processor in self.element_processors.items():
-                if isinstance(element, process_type):
-                    result += processor.process(element, context)
-                    break
-                else:
-                    result += f"{element.to_plain()}\n"
-
-        return result
+        pass
 
 
 class LLMChatMessageProcessor(MessageProcessor):
@@ -156,24 +96,7 @@ class LLMChatMessageProcessor(MessageProcessor):
         }
 
     def process(self, message: LLMChatMessage, context: Dict) -> str:
-        result = ""
-        temp = ""
-
-        for part in message.content:
-            part_type = type(part)
-            for processor_type, processor in self.content_processors.items():
-                if issubclass(part_type, processor_type):
-                    if part_type in [LLMToolCallContent, LLMToolResultContent]:
-                            # 工具调用和结果直接添加到结果中，不经过temp
-                        result += processor.process(part, context)
-                    else:
-                        # 其他内容添加到temp中
-                        temp += processor.process(part, context)
-
-        if temp.strip("\n"):
-            result += f"你回答: \n{temp}"
-
-        return result
+        pass
 
 
 class ProcessorFactory:
@@ -188,7 +111,4 @@ class ProcessorFactory:
 
     def get_processor(self, message_type: Type) -> Optional[MessageProcessor]:
         """获取特定类型消息的处理器"""
-        for processor_type, processor in self.processors.items():
-            if issubclass(message_type, processor_type):
-                return processor
-        return None
+        pass

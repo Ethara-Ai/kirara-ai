@@ -36,4 +36,4 @@ class MemoryDecomposer(ABC):
     @property
     def empty_message(self) -> ComposableMessageType:
         """空记忆消息"""
-        return "<空记忆>"
+        pass

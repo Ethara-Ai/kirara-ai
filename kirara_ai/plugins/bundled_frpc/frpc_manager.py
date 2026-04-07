@@ -52,130 +52,7 @@ class FrpcManager:
     
     async def download_frpc(self, progress_callback: Optional[Callable[[float], Awaitable[None]]] = None) -> bool:
         """下载 FRPC"""
-        # 重置状态
-        self._download_progress = 0
-        self._error_message = ""
-        
-        try:
-            # 获取系统信息
-            system = platform.system().lower()
-            machine = platform.machine().lower()
-            
-            # 确定下载 URL
-            if system == "windows":
-                if machine in ["amd64", "x86_64"]:
-                    url = "https://github.com/fatedier/frp/releases/download/v0.51.3/frp_0.51.3_windows_amd64.zip"
-                elif machine in ["arm64", "aarch64"]:
-                    url = "https://github.com/fatedier/frp/releases/download/v0.51.3/frp_0.51.3_windows_arm64.zip"
-                else:
-                    self._error_message = f"不支持的系统架构: {machine}"
-                    if progress_callback:
-                        await progress_callback(0)
-                    return False
-            elif system == "linux":
-                if machine in ["amd64", "x86_64"]:
-                    url = "https://github.com/fatedier/frp/releases/download/v0.51.3/frp_0.51.3_linux_amd64.tar.gz"
-                elif machine in ["arm64", "aarch64"]:
-                    url = "https://github.com/fatedier/frp/releases/download/v0.51.3/frp_0.51.3_linux_arm64.tar.gz"
-                elif machine.startswith("arm"):
-                    url = "https://github.com/fatedier/frp/releases/download/v0.51.3/frp_0.51.3_linux_arm.tar.gz"
-                else:
-                    self._error_message = f"不支持的系统架构: {machine}"
-                    if progress_callback:
-                        await progress_callback(0)
-                    return False
-            elif system == "darwin":
-                if machine in ["amd64", "x86_64"]:
-                    url = "https://github.com/fatedier/frp/releases/download/v0.51.3/frp_0.51.3_darwin_amd64.tar.gz"
-                elif machine in ["arm64", "aarch64"]:
-                    url = "https://github.com/fatedier/frp/releases/download/v0.51.3/frp_0.51.3_darwin_arm64.tar.gz"
-                else:
-                    self._error_message = f"不支持的系统架构: {machine}"
-                    if progress_callback:
-                        await progress_callback(0)
-                    return False
-            else:
-                self._error_message = f"不支持的操作系统: {system}"
-                if progress_callback:
-                    await progress_callback(0)
-                return False
-            
-            self._remote_url = url
-            self._version = "v0.51.3"
-            
-            # 下载文件
-            try:
-                async with aiohttp.ClientSession(trust_env=True) as session:
-                    async with session.get(url) as response:
-                        if response.status != 200:
-                            self._error_message = f"下载失败: HTTP {response.status}"
-                            if progress_callback:
-                                await progress_callback(0)
-                            return False
-                        
-                        total_size = int(response.headers.get("content-length", 0))
-                        downloaded_size = 0
-                        
-                        # 直接在内存中下载文件
-                        content = bytearray()
-                        async for chunk in response.content.iter_chunked(8192):
-                            content.extend(chunk)
-                            downloaded_size += len(chunk)
-                            progress = min(100, downloaded_size * 100 / total_size if total_size > 0 else 0)
-                            self._download_progress = progress
-                            if progress_callback:
-                                await progress_callback(progress)
-                
-                # 解压文件
-                extract_dir = tempfile.mkdtemp()
-                try:
-                    # 从内存中解压文件
-                    if url.endswith(".zip"):
-                        with zipfile.ZipFile(io.BytesIO(content)) as zip_ref:
-                            zip_ref.extractall(extract_dir)
-                    elif url.endswith(".tar.gz"):
-                        with tarfile.open(fileobj=io.BytesIO(content), mode="r:gz") as tar_ref:
-                            tar_ref.extractall(extract_dir)
-                    
-                    # 查找 frpc 可执行文件
-                    frpc_name = "frpc.exe" if system == "windows" else "frpc"
-                    frpc_files = []
-                    for root, _, files in os.walk(extract_dir):
-                        for file in files:
-                            if file == frpc_name:
-                                frpc_files.append(os.path.join(root, file))
-                    
-                    if not frpc_files:
-                        self._error_message = "解压后未找到 frpc 可执行文件"
-                        if progress_callback:
-                            await progress_callback(0)
-                        return False
-                    
-                    # 复制 frpc 可执行文件
-                    frpc_path = str(self._frpc_path)
-                    os.makedirs(os.path.dirname(frpc_path), exist_ok=True)
-                    shutil.copy2(frpc_files[0], frpc_path)
-                    
-                    # 设置可执行权限
-                    if system != "windows":
-                        os.chmod(frpc_path, 0o755)
-                    
-                    if progress_callback:
-                        await progress_callback(100)
-                    self._get_frpc_version()
-                    return True
-                finally:
-                    shutil.rmtree(extract_dir)
-            except Exception as e:
-                self._error_message = f"下载失败: {str(e)}"
-                if progress_callback:
-                    await progress_callback(0)
-                return False
-        except Exception as e:
-            self._error_message = f"下载失败: {str(e)}"
-            if progress_callback:
-                await progress_callback(0)
-            return False
+        pass
     
     def _get_frpc_version(self):
         """获取 frpc 版本信息"""
@@ -283,12 +160,7 @@ local_port = {web_port}
             )
             
             def print_output(process):
-                while process.poll() is None:
-                    line = process.stdout.readline()
-                    if not line:
-                        break
-                    logger.info(line.strip())
-                logger.info("FRPC 已结束")
+                pass
 
             # 创建一个线程来读取和打印输出
             output_thread = threading.Thread(target=print_output, args=(self._frpc_process,))

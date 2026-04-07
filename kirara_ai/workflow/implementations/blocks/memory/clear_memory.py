@@ -27,16 +27,4 @@ class ClearMemory(Block):
         self.scope_type = scope_type
 
     def execute(self, chat_sender: ChatSender) -> Dict[str, Any]:
-        self.memory_manager = self.container.resolve(MemoryManager)
-
-        # Get scope instance
-        scope_registry = self.container.resolve(ScopeRegistry)
-        self.scope = scope_registry.get_scope(self.scope_type)
-        # Clear memory using the manager's method
-        self.memory_manager.clear_memory(self.scope, chat_sender)
-        return {
-            "response": IMMessage(
-                sender=chat_sender,
-                message_elements=[TextMessage("已清空当前对话的记忆。")],
-            )
-        }
+        pass

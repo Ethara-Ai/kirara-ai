@@ -35,25 +35,9 @@ async def login():
 @auth_bp.route("/change-password", methods=["POST"])
 @require_auth
 async def change_password():
-    data = await request.get_json()
-    password_data = ChangePasswordRequest(**data)
-
-    auth_service: AuthService = g.container.resolve(AuthService)
-
-    if not auth_service.verify_password(password_data.old_password):
-        return jsonify({"error": "Invalid old password"})
-
-    auth_service.save_password(password_data.new_password)
-    # 重新设置一个 secret_key，让所有的 token 失效
-    config: GlobalConfig = g.container.resolve(GlobalConfig)
-    config.web.secret_key = secrets.token_hex(32)
-    ConfigLoader.save_config_with_backup(CONFIG_FILE, config)
-    g.container.resolve(AuthService).secret_key = config.web.secret_key
-    
-    return jsonify({"message": "Password changed successfully"})
+    pass
 
 
 @auth_bp.route("/check-first-time", methods=["GET"])
 async def check_first_time():
-    auth_service: AuthService = g.container.resolve(AuthService)
-    return jsonify({"is_first_time": auth_service.is_first_time()})
+    pass

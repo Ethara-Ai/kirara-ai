@@ -82,11 +82,7 @@ class MediaMessage(MessageElement):
         thread_exception: Optional[Exception] = None
 
         def run_in_new_loop():
-            nonlocal thread_exception
-            try:
-                asyncio.run(self._register_media())
-            except Exception as e:
-                thread_exception = e
+            pass
 
         # 在新线程中运行异步注册函数
         thread = threading.Thread(
@@ -101,63 +97,15 @@ class MediaMessage(MessageElement):
 
     async def _register_media(self) -> None:
         """注册媒体文件"""
-        media_manager = self._media_manager
-
-        # 根据传入的参数注册媒体文件
-        self.media_id = await media_manager.register_media(
-            url=self.url,
-            path=self.path,
-            data=self.data,
-            format=self.format,
-            source=self._source,
-            description=self._description,
-            tags=self._tags,
-            media_type=MIMETYPE_MAPPING[self.resource_type],
-            reference_id=self._reference_id
-        )
-
-        # 获取媒体元数据
-        metadata = media_manager.get_metadata(self.media_id)
-        if metadata and metadata.format:
-            self.format = metadata.format
-            if metadata.media_type:
-                self.resource_type = metadata.media_type.value
+        pass
 
     async def get_url(self) -> str:
         """获取媒体资源的URL"""
-        if not self.media_id:
-            raise ValueError("Media not registered")
-
-        # 如果已经有URL，直接返回
-        if self.url:
-            return self.url
-
-        # 否则从媒体管理器获取
-        media_manager = self._media_manager
-        url = await media_manager.get_url(self.media_id)
-        if url:
-            self.url = url  # 缓存结果
-            return url
-
-        raise ValueError("Failed to get media URL")
+        pass
 
     async def get_path(self) -> str:
         """获取媒体资源的文件路径"""
-        if not self.media_id:
-            raise ValueError("Media not registered")
-
-        # 如果已经有路径，直接返回
-        if self.path and Path(self.path).exists():
-            return self.path
-
-        # 否则从媒体管理器获取
-        media_manager = self._media_manager
-        file_path = await media_manager.get_file_path(self.media_id)
-        if file_path:
-            self.path = str(file_path)  # 缓存结果
-            return self.path
-
-        raise ValueError("Failed to get media file path")
+        pass
 
     async def get_data(self) -> bytes:
         """获取媒体资源的二进制数据"""
@@ -384,30 +332,17 @@ class IMMessage:
     @property
     def content(self) -> str:
         """获取消息的纯文本内容"""
-        content = ""
-        for element in self.message_elements:
-            content += element.to_plain()
-            if isinstance(element, TextMessage):
-                content += "\n"
-        return content.strip()
+        pass
 
     @property
     def images(self) -> List[ImageMessage]:
         """获取消息中的所有图片"""
-        return [
-            element
-            for element in self.message_elements
-            if isinstance(element, ImageMessage)
-        ]
+        pass
 
     @property
     def voices(self) -> List[VoiceMessage]:
         """获取消息中的所有语音"""
-        return [
-            element
-            for element in self.message_elements
-            if isinstance(element, VoiceMessage)
-        ]
+        pass
 
     def __init__(
         self,

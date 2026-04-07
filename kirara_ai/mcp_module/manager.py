@@ -52,11 +52,11 @@ class MCPServerManager:
     
     def get_all_servers(self) -> Dict[str, MCPServer]:
         """获取所有MCP服务器列表"""
-        return self.servers
+        pass
     
     def get_server(self, server_id: str) -> Optional[MCPServer]:
         """获取指定ID的MCP服务器"""
-        return self.servers.get(server_id)
+        pass
     
     def is_server_id_available(self, server_id: str) -> bool:
         """
@@ -66,29 +66,11 @@ class MCPServerManager:
         1. 服务器ID不存在
         2. 或者服务器存在但状态为 DISCONNECTED 或 ERROR
         """
-        if server_id not in self.servers:
-            return True
-        
-        server = self.servers[server_id]
-        return server.state in [MCPConnectionState.DISCONNECTED, MCPConnectionState.ERROR]
+        pass
     
     def get_statistics(self) -> Dict[str, int]:
         """获取MCP服务器统计信息"""
-        total = len(self.servers)
-        stdio = sum(bool(s.server_config.connection_type == "stdio") for s in self.servers.values())
-        sse = sum(bool(s.server_config.connection_type == "sse") for s in self.servers.values())
-        connected = sum(bool(s.state == MCPConnectionState.CONNECTED) for s in self.servers.values())
-        disconnected = sum(bool(s.state == MCPConnectionState.DISCONNECTED) for s in self.servers.values())
-        error = sum(bool(s.state == MCPConnectionState.ERROR) for s in self.servers.values())
-        
-        return {
-            "total": total,
-            "stdio": stdio,
-            "sse": sse,
-            "connected": connected,
-            "disconnected": disconnected,
-            "error": error
-        }
+        pass
     def connect_all_servers(self, loop: asyncio.AbstractEventLoop):
         """连接所有MCP服务器"""
         async def _connect_server_safe(server_id):
@@ -269,15 +251,7 @@ class MCPServerManager:
         Returns:
             Optional[Tuple[MCPServer, str]]: (服务器实例, 原始工具名称)，如果工具不存在则返回None
         """
-        if tool_name not in self.tools_cache:
-            return None
-        
-        entry = self.tools_cache[tool_name]
-        server = self.servers.get(entry.server_id)
-        if not server:
-            return None
-        
-        return (server, entry.original_name)
+        pass
     
     async def call_tool(self, tool_name: str, tool_args: dict) -> Optional[types.CallToolResult]:
         """
@@ -290,24 +264,7 @@ class MCPServerManager:
         Returns:
             Optional[dict]: 工具调用结果，如果调用失败则返回None
         """
-        result = self.get_tool_server(tool_name)
-        if not result:
-            logger.error(f"Tool {tool_name} not found or server not available")
-            return None
-        
-        server, original_name = result
-        
-        if server.state != MCPConnectionState.CONNECTED:
-            logger.error(f"Server for tool {tool_name} is not connected")
-            return None
-        
-        try:
-            # 使用原始工具名称调用
-            call_tool_result = await server.call_tool(original_name, tool_args)
-            return call_tool_result
-        except Exception as e:
-            logger.opt(exception=e).error(f"Error occurred when calling tool {tool_name}")
-            return None
+        pass
         
     async def _update_prompts_cache(self, server_id: str) -> bool:
         """
@@ -352,22 +309,13 @@ class MCPServerManager:
         Returns:
             types.GetPromptResult: prompts
         """
-
-        server = self.servers.get(server_id)
-        if not server or server.state != MCPConnectionState.CONNECTED:
-            return None
-        
-        return self.prompts_cache.get(server_id, [])
+        pass
 
     async def get_prompt(self, server_id: str, prompt_name: str, prompt_args: dict[str, str] | None = None) -> Optional[types.GetPromptResult]:
         """
         获取指定服务器的prompt
         """
-        server = self.servers.get(server_id)
-        if not server or server.state != MCPConnectionState.CONNECTED:
-            return None
-        
-        return await server.get_prompt(prompt_name, prompt_args)
+        pass
     
     async def _update_resources_cache(self, server_id: str) -> bool:
         """
@@ -412,11 +360,7 @@ class MCPServerManager:
         Returns:
             Optional[types.Resource]: 资源列表
         """
-        server = self.servers.get(server_id)
-        if not server or server.state != MCPConnectionState.CONNECTED:
-            return None
-        
-        return self.resources_cache.get(server_id, [])
+        pass
     
     async def get_resource(self, server_id: str, uri: str) -> Optional[types.ReadResourceResult]:
         """
@@ -428,12 +372,7 @@ class MCPServerManager:
         Returns:
             types.ReadResourceResult: resource
         """
-
-        server = self.servers.get(server_id)
-        if not server or server.state != MCPConnectionState.CONNECTED:
-            return None
-        
-        return await server.read_resource(uri)
+        pass
     
     async def _handle_server_message(self, server_id: str, message: RequestResponder[types.ServerRequest, types.ClientResult]
             | types.ServerNotification
@@ -441,12 +380,5 @@ class MCPServerManager:
         """
         处理服务器通知
         """
-        if isinstance(message, types.ToolListChangedNotification):
-            await self._update_tools_cache(server_id)
-        elif isinstance(message, types.PromptListChangedNotification):
-            await self._update_prompts_cache(server_id)
-        elif isinstance(message, types.ResourceListChangedNotification):
-            await self._update_resources_cache(server_id)
-        else:
-            logger.warning(f"Unknown notification from server {server_id}: {message}")
+        pass
 

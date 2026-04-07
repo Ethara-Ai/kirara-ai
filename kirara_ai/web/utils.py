@@ -15,21 +15,7 @@ from kirara_ai.web.api.system.utils import download_file, get_latest_npm_version
 logger = get_logger("WebUtils")
 
 async def create_no_cache_response(file_path: Path, request: Request) -> Response:
-    if not file_path.exists():
-        raise HTTPException(status_code=404, detail="File not found")
-    stat = file_path.stat()
-    mtime = stat.st_mtime_ns
-    size = stat.st_size
-    etag = f"{mtime}-{size}"
-
-    if_none_match = request.headers.get("if-none-match")
-    if if_none_match == etag:
-        return Response(status_code=304)
-
-    response = FileResponse(file_path)
-    response.headers["ETag"] = etag
-    response.headers["Cache-Control"] = "no-cache"
-    return response 
+    pass
 
 async def test_npm_registry_speed(registries: list[str]) -> str:
     """测试多个NPM注册表的速度，返回最快的一个"""

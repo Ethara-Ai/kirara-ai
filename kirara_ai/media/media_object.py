@@ -30,54 +30,53 @@ class Media:
     @property
     def media_type(self) -> MediaType:
         """获取媒体类型"""
-        return self.metadata.media_type
+        pass
     
     @property
     def format(self) -> str:
         """获取媒体格式"""
-        return self.metadata.format
+        pass
     
     @property
     def size(self) -> Optional[int]:
         """获取媒体大小"""
-        return self.metadata.size
+        pass
     
     @property
     def description(self) -> Optional[str]:
         """获取媒体描述"""
-        return self.metadata.description
+        pass
     
     @description.setter
     def description(self, value: str) -> None:
         """设置媒体描述"""
-        self._manager.update_metadata(self.media_id, description=value)
+        pass
     
     @property
     def tags(self) -> List[str]:
         """获取媒体标签"""
-        metadata = self.metadata
-        return metadata.tags if metadata else []
+        pass
     
     @property
     def mime_type(self) -> str:
         """获取媒体 MIME 类型"""
-        return self.metadata.mime_type
+        pass
     
     def add_tags(self, tags: List[str]) -> None:
         """添加标签"""
-        self._manager.add_tags(self.media_id, tags)
+        pass
     
     def remove_tags(self, tags: List[str]) -> None:
         """移除标签"""
-        self._manager.remove_tags(self.media_id, tags)
+        pass
     
     def add_reference(self, reference_id: str) -> None:
         """添加引用"""
-        self._manager.add_reference(self.media_id, reference_id)
+        pass
     
     def remove_reference(self, reference_id: str) -> None:
         """移除引用"""
-        self._manager.remove_reference(self.media_id, reference_id)
+        pass
     
     async def get_file_path(self) -> Path:
         """获取媒体文件路径"""
@@ -99,9 +98,7 @@ class Media:
     
     async def get_url(self) -> str:
         """获取媒体文件URL"""
-        url = await self._manager.get_url(self.media_id)
-        assert url is not None, f"Media URL not found for {self.media_id}"
-        return url
+        pass
     
     async def get_base64_url(self) -> str:
         """获取媒体文件 base64 URL"""
@@ -109,9 +106,7 @@ class Media:
     
     async def create_message(self) -> "MediaMessage":
         """创建媒体消息对象"""
-        message = await self._manager.create_media_message(self.media_id)
-        assert message is not None, f"Media message not found for {self.media_id}"
-        return message
+        pass
     
     def __str__(self) -> str:
         metadata = self.metadata

@@ -40,32 +40,7 @@ class WorkflowExecutor:
 
     def _build_execution_graph(self):
         """构建执行图，包含并行和条件逻辑"""
-        self.execution_graph = defaultdict(list)
-        # self.logger.debug("Building execution graph...")
-
-        for wire in self.workflow.wires:
-            # self.logger.debug(f"Processing wire: {wire.source_block.name}.{wire.source_output} -> "
-            #                  f"{wire.target_block.name}.{wire.target_input}")
-
-            # 验证连线的数据类型是否匹配
-            source_output = wire.source_block.outputs[wire.source_output]
-            target_input = wire.target_block.inputs[wire.target_input]
-            
-            # 使用 BlockRegistry 的类型系统进行类型兼容性检查
-            source_type = self.registry._type_system.get_type_name(source_output.data_type)
-            target_type = self.registry._type_system.get_type_name(target_input.data_type)
-            
-            if not self.registry.is_type_compatible(source_type, target_type):
-                error_msg = (
-                    f"Type mismatch in wire: {wire.source_block.name}.{wire.source_output} "
-                    f"({source_type}) -> {wire.target_block.name}.{wire.target_input} "
-                    f"({target_type})"
-                )
-                self.logger.error(error_msg)
-                raise TypeError(error_msg)
-                
-            # 将目标块添加到源块的执行图中
-            self.execution_graph[wire.source_block].append(wire.target_block)
+        pass
             # self.logger.debug(f"Added edge: {wire.source_block.name} -> {wire.target_block.name}")
     async def run(self) -> Dict[str, Any]:
         """
@@ -278,7 +253,7 @@ class WorkflowExecutor:
         :param name: 变量名
         :param value: 变量值
         """
-        self.variables[name] = value
+        pass
 
     def get_variable(self, name: str, default: Any = None) -> Any:
         """
@@ -288,4 +263,4 @@ class WorkflowExecutor:
         :param default: 默认值，如果变量不存在则返回此值
         :return: 变量值
         """
-        return self.variables.get(name, default)
+        pass

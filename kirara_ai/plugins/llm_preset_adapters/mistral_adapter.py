@@ -35,16 +35,4 @@ class MistralAdapter(OpenAIAdapter, AutoDetectModelsProtocol):
         #     }
         #   ]
         # }
-        api_url = f"{self.config.api_base}/models"
-        async with aiohttp.ClientSession(trust_env=True) as session:
-            async with session.get(
-                api_url, headers={"Authorization": f"Bearer {self.config.api_key}"}
-            ) as response:
-                response.raise_for_status()
-                response_data = await response.json()
-                # 只返回支持聊天功能的模型
-                return [
-                    model["id"] 
-                    for model in response_data["data"] 
-                    if model.get("capabilities", {}).get("completion_chat", False)
-                ]
+        pass

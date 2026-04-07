@@ -26,8 +26,4 @@ def create_jwt_token(secret_key: str, expires_delta: Optional[timedelta] = None)
 
 
 def verify_jwt_token(token: str, secret_key: str) -> bool:
-    try:
-        jwt.decode(token, secret_key, algorithms=["HS256"])
-        return True
-    except:
-        return False
+    pass

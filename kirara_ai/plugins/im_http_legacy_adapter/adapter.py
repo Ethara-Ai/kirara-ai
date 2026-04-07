@@ -58,9 +58,7 @@ class ResponseResult:
         }
 
     def pop_all(self):
-        self.message = []
-        self.voice = []
-        self.image = []
+        pass
 
 
 class MessageHandler(Protocol):
@@ -155,83 +153,23 @@ class HttpLegacyAdapter(IMAdapter):
 
         @app.post("/v1/chat")
         async def v1_chat(request: Request, data: dict = Body(...)):
-            auth_response = await verify_auth(request)
-            if auth_response:
-                return auth_response
-
-            message = await self.convert_to_message(data)
-            result = ResponseResult()
-
-            async def handle_response(resp_message: IMMessage):
-                await self.handle_message_elements(result, resp_message)
-
-            message.sender.raw_metadata["callback_func"] = handle_response
-
-            await self.dispatcher.dispatch(self, message)
-            return result.to_dict()
+            pass
 
         @app.post("/v2/chat")
         async def v2_chat(request: Request, data: dict = Body(...)):
-            auth_response = await verify_auth(request)
-            if auth_response:
-                return auth_response
-
-            request_time = str(int(time.time() * 1000))
-
-            message = await self.convert_to_message(data)
-            assert message.raw_message is not None
-            
-            session_id = message.raw_message["session_id"]
-
-            bot_request = V2Request(
-                session_id,
-                message.sender.display_name,
-                data.get("message", ""),
-                request_time,
-            )
-            self.request_dic[request_time] = bot_request
-
-            async def handle_response(resp_message: IMMessage):
-                await self.handle_message_elements(bot_request.result, resp_message)
-                bot_request.response_event.set()
-
-            message.sender.raw_metadata["callback_func"] = handle_response
-            asyncio.create_task(self.dispatcher.dispatch(self, message))
-            return request_time
+            pass
 
         @app.get("/v2/chat/response")
         async def v2_chat_response(request: Request, request_id: str = Query(...)):
-            auth_response = await verify_auth(request)
-            if auth_response:
-                return auth_response
-
-            request_id = re.sub(
-                r'^[%22%27"\'"]*|[%22%27"\'"]*$', "", request_id)
-
-            bot_request = self.request_dic.get(request_id)
-            if bot_request is None:
-                return ResponseResult(
-                    message="没有更多了！", result_status="FAILED"
-                ).to_dict()
-
-            await bot_request.response_event.wait()
-            bot_request.response_event.clear()
-
-            response = bot_request.result.to_dict()
-            bot_request.result = ResponseResult()
-
-            if bot_request.done:
-                self.request_dic.pop(request_id)
-
-            return response
+            pass
 
     async def send_message(self, message: IMMessage, recipient: ChatSender):
         """此处负责 HTTP 的响应逻辑"""
-        await recipient.raw_metadata["callback_func"](message)
+        pass
 
     @property
     def is_standalone(self):
-        return self.config.host
+        pass
 
     async def _start_standalone_server(self):
         """启动独立HTTP服务器"""

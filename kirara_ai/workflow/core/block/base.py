@@ -34,7 +34,7 @@ class Block:
 
     def execute(self, **kwargs) -> Dict[str, Any]:
         # Placeholder for block logic
-        return {output: f"Processed {kwargs}" for output in self.outputs}
+        pass
 
 
 class ConditionBlock(Block):
@@ -55,8 +55,7 @@ class ConditionBlock(Block):
         self.condition_func = condition_func
 
     def execute(self, **kwargs) -> Dict[str, Any]:
-        result = self.condition_func(kwargs)
-        return {"condition_result": result}
+        pass
 
 
 class LoopBlock(Block):
@@ -81,12 +80,7 @@ class LoopBlock(Block):
         self.iteration_count = 0
 
     def execute(self, **kwargs) -> Dict[str, Any]:
-        should_continue = self.condition_func(kwargs)
-        self.iteration_count += 1
-        return {
-            "should_continue": should_continue,
-            "iteration": {self.iteration_var: self.iteration_count, **kwargs},
-        }
+        pass
 
 
 class LoopEndBlock(Block):
@@ -103,5 +97,4 @@ class LoopEndBlock(Block):
         self.results: List[Dict[str, Any]] = []
 
     def execute(self, **kwargs) -> Dict[str, Any]:
-        self.results.append(kwargs)
-        return {"loop_results": self.results}
+        pass

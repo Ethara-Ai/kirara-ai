@@ -97,21 +97,7 @@ class LLMTracer(TracerBase[LLMRequestTrace]):
         request: LLMChatRequest
     ) -> str:
         """开始跟踪LLM请求"""
-        trace_id = generate_trace_id()
-        event = LLMRequestStartEvent(
-            trace_id=trace_id,
-            model_id=request.model or 'unknown',
-            backend_name=backend_name,
-            request=request.model_copy(deep=True)
-        )
-        # 存储活跃追踪信息
-        self._active_traces[trace_id] = {
-            'backend_name': backend_name,
-            'start_time': event.start_time
-        }
-        # 发布事件
-        self.event_bus.post(event)
-        return trace_id
+        pass
 
     def complete_request_tracking(
         self,
@@ -120,24 +106,7 @@ class LLMTracer(TracerBase[LLMRequestTrace]):
         response: LLMChatResponse
     ):
         """完成LLM请求跟踪"""
-        if trace_id in self._active_traces:
-            trace_data = self._active_traces[trace_id]
-            model_id = request.model or trace_data.get('model_id', "unknown")
-            backend_name = trace_data.get('backend_name', "unknown")
-            start_time = trace_data.get('start_time', 0)
-
-            event = LLMRequestCompleteEvent(
-                trace_id=trace_id,
-                model_id=model_id,
-                backend_name=backend_name,
-                request=request.model_copy(deep=True),
-                response=response.model_copy(deep=True),
-                start_time=start_time
-            )
-            # 移除活跃追踪
-            del self._active_traces[trace_id]
-            # 发布事件
-            self.event_bus.post(event)
+        pass
 
     def fail_request_tracking(
         self,
@@ -146,182 +115,20 @@ class LLMTracer(TracerBase[LLMRequestTrace]):
         error: Any
     ):
         """记录LLM请求失败"""
-        if trace_id in self._active_traces:
-            trace_data = self._active_traces[trace_id]
-            model_id = request.model or trace_data.get('model_id', "unknown")
-            backend_name = trace_data.get('backend_name', "unknown")
-            start_time = trace_data.get('start_time', 0)
-
-            event = LLMRequestFailEvent(
-                trace_id=trace_id,
-                model_id=model_id,
-                backend_name=backend_name,
-                request=request.model_copy(deep=True),
-                error=error,
-                start_time=start_time
-            )
-            # 移除活跃追踪
-            del self._active_traces[trace_id]
-            # 发布事件
-            self.event_bus.post(event)
-        else:
-            self.logger.warning(f"LLM request failed: {trace_id} not found")
+        pass
 
     def _on_request_start(self, event: LLMRequestStartEvent):
         """处理请求开始事件"""
-        self.logger.debug(f"LLM request started: {event.trace_id}")
-        if not self.config.tracing.llm_tracing_content:
-            event.request.messages = UNRECORD_REQUEST
-
-        # 创建数据库记录
-        trace = LLMRequestTrace()
-        trace.update_from_event(event)
-
-        # 保存记录到数据库
-        trace_dict = self.save_trace_record(trace)
-
-        # 向WebSocket客户端广播消息
-        self.broadcast_ws_message({
-            "type": "new",
-            "data": trace_dict
-        })
+        pass
 
     def _on_request_complete(self, event: LLMRequestCompleteEvent):
         """处理请求完成事件"""
-        self.logger.debug(f"LLM request completed: {event.trace_id}")
-
-        if not self.config.tracing.llm_tracing_content:
-            event.request.messages = UNRECORD_REQUEST
-            event.response.message = UNRECORD_RESPONSE
-        if trace := self.update_trace_record(event.trace_id, event):
-            self.broadcast_ws_message({
-                "type": "update",
-                "data": trace
-            })
+        pass
 
     def _on_request_fail(self, event: LLMRequestFailEvent):
         """处理请求失败事件"""
-        self.logger.debug(f"LLM request failed: {event.trace_id}")
-        
-        if not self.config.tracing.llm_tracing_content:
-            event.request.messages = UNRECORD_REQUEST
-
-        # 更新数据库记录
-        trace = self.update_trace_record(event.trace_id, event)
-
-        # 广播WebSocket消息
-        if trace:
-            self.broadcast_ws_message({
-                "type": "update",
-                "data": trace
-            })
+        pass
 
     def get_statistics(self) -> Dict:
         """获取统计信息"""
-        with self.db_manager.get_session() as session:
-            # 基础统计
-            total_count = session.query(func.count(LLMRequestTrace.id)).scalar() or 0
-            success_count = session.query(func.count(LLMRequestTrace.id)).filter_by(status="success").scalar() or 0
-            failed_count = session.query(func.count(LLMRequestTrace.id)).filter_by(status="failed").scalar() or 0
-            pending_count = session.query(func.count(LLMRequestTrace.id)).filter_by(status="pending").scalar() or 0
-            total_tokens = session.query(func.sum(LLMRequestTrace.total_tokens)).scalar() or 0
-
-            # 获取30天内的每日统计
-            thirty_days_ago = datetime.now() - timedelta(days=30)
-            daily_stats = session.query(
-                func.strftime('%Y-%m-%d', LLMRequestTrace.request_time).label('date'),
-                func.count(LLMRequestTrace.id).label('requests'),
-                func.sum(LLMRequestTrace.total_tokens).label('tokens'),
-                func.sum(case((LLMRequestTrace.status == 'success', 1), else_=0)).label('success'), # type: ignore
-                func.sum(case((LLMRequestTrace.status == 'failed', 1), else_=0)).label('failed') # type: ignore
-            ).filter(
-                LLMRequestTrace.request_time >= thirty_days_ago # type: ignore
-            ).group_by(
-                func.strftime('%Y-%m-%d', LLMRequestTrace.request_time)
-            ).order_by(
-                func.strftime('%Y-%m-%d', LLMRequestTrace.request_time)
-            ).all()
-
-            daily_data = [{
-                'date': str(row.date),
-                'requests': row.requests,
-                'tokens': row.tokens or 0,
-                'success': row.success,
-                'failed': row.failed
-            } for row in daily_stats]
-
-            # 按模型分组统计（最近30天）
-            model_stats = []
-            model_counts = session.query(
-                LLMRequestTrace.model_id, # type: ignore
-                func.count(LLMRequestTrace.id).label('count'),
-                func.sum(LLMRequestTrace.total_tokens).label('tokens'),
-                func.avg(LLMRequestTrace.duration).label('avg_duration')
-            ).filter( # type: ignore
-                LLMRequestTrace.request_time >= thirty_days_ago # type: ignore
-            ).group_by(
-                LLMRequestTrace.model_id
-            ).all()
-
-            for model_id, count, tokens, avg_duration in model_counts:
-                model_stats.append({
-                    'model_id': model_id,
-                    'count': count,
-                    'tokens': tokens or 0,
-                    'avg_duration': float(avg_duration) if avg_duration else 0
-                })
-
-            # 按后端分组统计（最近30天）
-            backend_stats = []
-            backend_counts = session.query(
-                LLMRequestTrace.backend_name, # type: ignore
-                func.count(LLMRequestTrace.id).label('count'),
-                func.sum(LLMRequestTrace.total_tokens).label('tokens'),
-                func.avg(LLMRequestTrace.duration).label('avg_duration')
-            ).filter( # type: ignore
-                LLMRequestTrace.request_time >= thirty_days_ago # type: ignore
-            ).group_by(
-                LLMRequestTrace.backend_name
-            ).all()
-
-            for backend_name, count, tokens, avg_duration in backend_counts:
-                backend_stats.append({
-                    'backend_name': backend_name,
-                    'count': count,
-                    'tokens': tokens or 0,
-                    'avg_duration': float(avg_duration) if avg_duration else 0
-                })
-
-            # 获取每小时统计（最近24小时）
-            one_day_ago = datetime.now() - timedelta(hours=24)
-            hourly_stats = session.query(
-                func.strftime('%Y-%m-%d %H:00:00', LLMRequestTrace.request_time).label('hour'),
-                func.count(LLMRequestTrace.id).label('requests'),
-                func.sum(LLMRequestTrace.total_tokens).label('tokens')
-            ).filter(
-                LLMRequestTrace.request_time >= one_day_ago # type: ignore
-            ).group_by(
-                func.strftime('%Y-%m-%d %H:00:00', LLMRequestTrace.request_time)
-            ).order_by(
-                func.strftime('%Y-%m-%d %H:00:00', LLMRequestTrace.request_time)
-            ).all()
-
-            hourly_data = [{
-                'hour': str(row.hour),
-                'requests': row.requests,
-                'tokens': row.tokens or 0
-            } for row in hourly_stats]
-
-            return {
-                'overview': {
-                    'total_requests': total_count,
-                    'success_requests': success_count,
-                    'failed_requests': failed_count,
-                    'pending_requests': pending_count,
-                    'total_tokens': total_tokens,
-                },
-                'daily_stats': daily_data,
-                'hourly_stats': hourly_data,
-                'models': model_stats,
-                'backends': backend_stats
-            }
+        pass

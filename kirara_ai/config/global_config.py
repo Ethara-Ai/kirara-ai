@@ -41,21 +41,7 @@ class LLMBackendConfig(BaseModel):
         自动迁移模型配置格式
         将旧格式的字符串ID列表转换为新格式的ModelConfig对象列表
         """
-        if "models" in data and isinstance(data["models"], list):
-            # 创建新的模型列表
-            new_models = []
-            
-            for model in data["models"]:
-                if isinstance(model, str):
-                    # 旧格式：字符串ID，转换为ModelConfig
-                    new_models.append(ModelConfig(id=model, type=ModelType.LLM.value, ability=LLMAbility.TextChat.value))
-                else:
-                    # 新格式或已迁移的模型配置，保持不变
-                    new_models.append(model)
-            
-            data["models"] = new_models
-            
-        return data
+        pass
 
 
 class LLMConfig(BaseModel):

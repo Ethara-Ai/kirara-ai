@@ -25,10 +25,4 @@ class ToggleEditState(Block):
         self.is_editing = is_editing
 
     def execute(self, sender: ChatSender) -> Dict[str, Any]:
-        im_adapter = self.container.resolve(IMAdapter)
-        if isinstance(im_adapter, EditStateAdapter):
-            loop: asyncio.AbstractEventLoop = self.container.resolve(
-                asyncio.AbstractEventLoop
-            )
-            loop.create_task(im_adapter.set_chat_editing_state(sender, self.is_editing))
-        return {}
+        pass

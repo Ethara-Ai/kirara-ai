@@ -32,7 +32,7 @@ class RandomChanceMatchRule(DispatchRule):
         return random.random() * 100 < self.chance
 
     def get_config(self) -> RandomChanceRuleConfig:
-        return RandomChanceRuleConfig(chance=self.chance)
+        pass
 
     @classmethod
     def from_config(
@@ -59,7 +59,7 @@ class IMInstanceMatchRule(DispatchRule):
         return im_manager.get_adapter(self.im_instance) == adapter
 
     def get_config(self) -> IMInstanceMatchRuleConfig:
-        return IMInstanceMatchRuleConfig(im_instance=self.im_instance)
+        pass
 
     @classmethod
     def from_config(
@@ -81,7 +81,7 @@ class FallbackMatchRule(DispatchRule):
         return True
 
     def get_config(self) -> RuleConfig:
-        return RuleConfig()
+        pass
 
     @classmethod
     def from_config(

@@ -17,13 +17,5 @@ class LLMResponseToText(Block):
     outputs = {"text": Output("text", "纯文本", str, "纯文本")}
 
     def execute(self, response: LLMChatResponse) -> Dict[str, Any]:
-        content = ""
-        if response.message:
-            for part in response.message.content:
-                if part.type == "text":
-                    content = content + part.text
-                elif part.type == "image":
-                    content = content + f"<media_msg id={part.media_id} />"
-
-        return {"text": content}
+        pass
 

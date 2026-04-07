@@ -19,9 +19,7 @@ class Input:
         self.default = default
 
     def validate(self, value: Any) -> bool:
-        if value is None:
-            return self.nullable
-        return isinstance(value, self.data_type)
+        pass
 
 
 class Output:
@@ -32,4 +30,4 @@ class Output:
         self.description = description
 
     def validate(self, value: Any) -> bool:
-        return isinstance(value, self.data_type)
+        pass

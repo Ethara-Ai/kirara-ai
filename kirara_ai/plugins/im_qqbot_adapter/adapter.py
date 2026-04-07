@@ -25,13 +25,11 @@ WEBHOOK_URL_PREFIX = "/im/webhook/qqbot"
 
 
 def make_webhook_url():
-    return f"{WEBHOOK_URL_PREFIX}/{str(uuid.uuid4())[:8]}/"
+    pass
 
 
 def auto_generate_webhook_url(s: dict):
-    s["readOnly"] = True
-    s["default"] = make_webhook_url()
-    s["textType"] = True
+    pass
 
 
 class QQBotConfig(BaseModel):
@@ -62,19 +60,7 @@ async def patched_post_file(
     """
     重写 post_file 方法，添加文件类型参数。
     """
-    payload = {
-        "file_type": file_type,
-        "file_data": base64.b64encode(file_data).decode('utf-8'),
-        "srv_send_msg": False
-    }
-    if openid:
-        route = BotpyRoute("POST", "/v2/users/{openid}/files", openid=openid)
-    elif group_openid:
-        route = BotpyRoute(
-            "POST", "/v2/groups/{group_openid}/files", group_openid=group_openid)
-    else:
-        raise ValueError("openid 和 group_openid 不能同时为空")
-    return await self._http.request(route, json=payload)
+    pass
 
 
 class QQBotAdapter(botpy.WebHookClient, IMAdapter, BotProfileAdapter):
@@ -144,115 +130,21 @@ class QQBotAdapter(botpy.WebHookClient, IMAdapter, BotProfileAdapter):
         :param message: 要发送的消息对象。
         :param recipient: 接收消息的目标对象。
         """
-        if recipient.raw_metadata is None or recipient.raw_metadata.get('message_id') is None:
-            raise ValueError("Unable to retreive send_message info from metadata")
-        
-        msg_id = recipient.raw_metadata['message_id']
-        
-        if recipient.chat_type == ChatType.C2C:
-            assert recipient.user_id is not None
-            post_message_func = functools.partial(
-                self.api.post_c2c_message, openid=recipient.user_id, msg_id=msg_id)
-            upload_func = functools.partial(
-                patched_post_file, self.api, openid=recipient.user_id)
-            
-        elif recipient.chat_type == ChatType.GROUP:
-            assert recipient.group_id is not None
-            post_message_func = functools.partial(
-                self.api.post_group_message, group_openid=recipient.group_id, msg_id=msg_id)
-            upload_func = functools.partial(
-                patched_post_file, self.api, group_openid=recipient.group_id)
-        else:
-            raise ValueError(f"不支持的消息类型: {recipient.chat_type}")
-
-        # 文本缓冲区
-        current_text = ""
-        msg_seq = 0
-        url_replaced = False  # 标记是否替换过 URL
-
-        def replace_url_dots(text: str) -> str:
-            """
-            检查文本是否包含 URL，如果包含则替换 URL 中的句点为句号。
-            :param text: 要检查的文本。
-            :return: 替换后的文本。
-            """
-            nonlocal url_replaced
-            def replace_dots(match):
-                nonlocal url_replaced
-                url_replaced = True
-                return match.group(0).replace('.', '。')
-
-            return URL_PATTERN.sub(replace_dots, text)
-
-        async def send_text_message(text: str):
-            """
-            发送文本消息。
-            :param text: 要发送的文本内容。
-            """
-            await post_message_func(content=text, msg_seq=msg_seq) # type: ignore
-
-        # 单次循环处理所有元素
-        for element in message.message_elements:
-            if isinstance(element, TextMessage):
-                # 如果有文本，直接添加到当前缓冲区
-                current_text += element.text
-                # 立即发送当前文本缓冲区内容
-                if current_text:
-                    modified_text = replace_url_dots(current_text)
-                    await send_text_message(modified_text)
-                    msg_seq += 1
-                    current_text = ""
-            elif isinstance(element, MentionElement):
-                # 添加提及标记到当前文本缓冲区
-                current_text += f'<qqbot-at-user id="{element.target.user_id}" />'
-            elif isinstance(element, ImageMessage) or isinstance(element, VoiceMessage) or isinstance(element, VideoElement):
-                # 如果有累积的文本，先发送文本
-                if current_text:
-                    modified_text = replace_url_dots(current_text)
-                    await send_text_message(modified_text)
-                    msg_seq += 1
-                    current_text = ""
-
-                # 然后发送媒体
-                if isinstance(element, ImageMessage):
-                    file_type = 1
-                elif isinstance(element, VoiceMessage):
-                    file_type = 3
-                elif isinstance(element, VideoElement):
-                    file_type = 2
-                media = await upload_func(file_type=file_type, file_data=await element.get_data())
-                await post_message_func(media=media, msg_seq=msg_seq, msg_type=7) # type: ignore
-                msg_seq += 1
-        # 补充解释性文本
-        if url_replaced:
-            current_text = current_text + "（URL 中的句点已替换为句号以避免屏蔽）"
-            
-        # 发送循环结束后可能剩余的文本
-        if current_text:
-            modified_text = replace_url_dots(current_text)
-            await send_text_message(modified_text)
-            msg_seq += 1
+        pass
 
     async def on_c2c_message_create(self, message: ymbotpy.message.C2CMessage):
         """
         处理接收到的消息。
         :param message: 接收到的消息对象。
         """
-        self.logger.debug(f"收到 C2C 消息: {message}")
-        im_message = await self.convert_to_message(message)
-        await self.dispatcher.dispatch(self, im_message)
+        pass
 
     async def on_group_at_message_create(self, message: ymbotpy.message.GroupMessage):
         """
         处理接收到的群消息。
         :param message: 接收到的消息对象。
         """
-        self.logger.debug(f"收到群消息: {message}")
-        im_message = await self.convert_to_message(message)
-        # 这个逆天的 Webhook 居然不包含 mention 字段，这里要手动补上
-        im_message.message_elements.append(
-            MentionElement(target=ChatSender.get_bot_sender()))
-        await self.dispatcher.dispatch(self, im_message)
+        pass
 
     async def get_bot_profile(self) -> Optional[UserProfile]:
         """

@@ -10,7 +10,7 @@ from kirara_ai.workflow.core.block import Block, Input, Output, ParamMeta
 
 
 def im_adapter_options_provider(container: DependencyContainer, block: Block) -> List[str]:
-    return [key for key, _ in container.resolve(IMManager).adapters.items()]
+    pass
 
 class GetIMMessage(Block):
     """获取 IM 消息"""
@@ -23,8 +23,7 @@ class GetIMMessage(Block):
     }
 
     def execute(self, **kwargs) -> Dict[str, Any]:
-        msg = self.container.resolve(IMMessage)
-        return {"msg": msg, "sender": msg.sender}
+        pass
 
 
 class SendIMMessage(Block):
@@ -52,17 +51,7 @@ class SendIMMessage(Block):
     def execute(
         self, msg: IMMessage, target: Optional[ChatSender] = None
     ) -> Dict[str, Any]:
-        src_msg = self.container.resolve(IMMessage)
-        if not self.im_name:
-            adapter = self.container.resolve(IMAdapter)
-        else:
-            adapter = self.container.resolve(
-                IMManager).get_adapter(self.im_name)
-        loop: asyncio.AbstractEventLoop = self.container.resolve(
-            asyncio.AbstractEventLoop
-        )
-        loop.create_task(adapter.send_message(msg, target or src_msg.sender))
-        return {"ok": True}
+        pass
 
 # IMMessage 转纯文本
 
@@ -76,7 +65,7 @@ class IMMessageToText(Block):
     outputs = {"text": Output("text", "纯文本", str, "纯文本")}
 
     def execute(self, msg: IMMessage) -> Dict[str, Any]:
-        return {"text": msg.content}
+        pass
 
 
 # 纯文本转 IMMessage
@@ -92,10 +81,7 @@ class TextToIMMessage(Block):
         self.split_by = split_by
 
     def execute(self, text: str) -> Dict[str, Any]:
-        if self.split_by:
-            return {"msg": IMMessage(sender=ChatSender.get_bot_sender(), message_elements = [TextMessage(line.strip()) for line in text.split(self.split_by) if line.strip()])}
-        else:
-            return {"msg": IMMessage(sender=ChatSender.get_bot_sender(), message_elements=[TextMessage(text)])}
+        pass
 
 # 补充 IMMessage 消息
 class AppendIMMessage(Block):
@@ -110,4 +96,4 @@ class AppendIMMessage(Block):
     outputs = {"msg": Output("msg", "IM 消息", IMMessage, "IM 消息")}
 
     def execute(self, base_msg: IMMessage, append_msg: MessageElement) -> Dict[str, Any]:
-        return {"msg": IMMessage(sender=base_msg.sender, message_elements=base_msg.message_elements + [append_msg])}
+        pass

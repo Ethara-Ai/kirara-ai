@@ -84,12 +84,7 @@ class Node:
 
     def ancestors(self) -> List["Node"]:
         """获取所有祖先节点"""
-        result: List["Node"] = []
-        current = self.parent
-        while current:
-            result.append(current)
-            current = current.parent
-        return result
+        pass
 
 
 class WorkflowBuilder:
@@ -338,46 +333,21 @@ class WorkflowBuilder:
 
     def condition(self, condition_func: Callable) -> "WorkflowBuilder":
         """添加条件判断"""
-        assert self.current is not None
-        self.current.condition = condition_func
-        return self
+        pass
 
     def if_then(
         self, condition: Callable[[Dict[str, Any]], bool], name: Optional[str] = None
     ) -> "WorkflowBuilder":
         """添加条件判断"""
-        if not name:
-            name = self._generate_unique_name("condition")
-        
-        spec = BlockSpec(
-            block_class=ConditionBlock,
-            name=name,
-            kwargs={"condition": condition, "outputs": {}}  # outputs will be set during build
-        )
-        node = Node(spec=spec, is_conditional=True)
-        self.nodes.append(node)
-        self.nodes_by_name[node.name] = node
-
-        if self.current:
-            self._store_wire_spec(self.current.name, "output", self.current, node)
-            self.current.next_nodes.append(node)
-            node.parent = self.current
-        self.current = node
-        return self
+        pass
 
     def else_then(self) -> "WorkflowBuilder":
         """添加else分支"""
-        if not self.current or not self.current.is_conditional:
-            raise ValueError("else_then must follow if_then")
-        self.current = self.current.parent
-        return self
+        pass
 
     def end_if(self) -> "WorkflowBuilder":
         """结束条件分支"""
-        if not self.current or not self.current.is_conditional:
-            raise ValueError("end_if must close an if block")
-        self.current = self.current.merge_point or self.current
-        return self
+        pass
 
     def loop(
         self,
@@ -386,53 +356,11 @@ class WorkflowBuilder:
         iteration_var: str = "index",
     ) -> "WorkflowBuilder":
         """开始一个循环"""
-        if not name:
-            name = self._generate_unique_name("loop")
-        
-        spec = BlockSpec(
-            block_class=LoopBlock,
-            name=name,
-            kwargs={
-                "condition": condition,
-                "outputs": {},  # outputs will be set during build
-                "iteration_var": iteration_var
-            }
-        )
-        node = Node(spec=spec, is_loop=True)
-        self.nodes.append(node)
-        self.nodes_by_name[node.name] = node
-
-        if self.current:
-            self._store_wire_spec(self.current.name, "output", self.current, node)
-            self.current.next_nodes.append(node)
-            node.parent = self.current
-        self.current = node
-        return self
+        pass
 
     def end_loop(self) -> "WorkflowBuilder":
         """结束循环"""
-        if self.current is None:
-            raise ValueError("end_loop must close a loop block")
-        
-        if not any(n.is_loop for n in self.current.ancestors()):
-            raise ValueError("end_loop must close a loop block")
-
-        spec = BlockSpec(
-            block_class=LoopEndBlock,
-            name=self._generate_unique_name("loop_end"),
-            kwargs={"outputs": {}}  # outputs will be set during build
-        )
-        node = Node(spec=spec)
-        self.nodes.append(node)
-        self.nodes_by_name[node.name] = node
-
-        if self.current:
-            self._store_wire_spec(self.current.name, "output", self.current, node)
-            loop_start = next(n for n in self.current.ancestors() if n.is_loop)
-            self._store_wire_spec(node.name, "output", loop_start, node)
-            node.parent = self.current
-        self.current = node
-        return self
+        pass
 
     def build(self, container: DependencyContainer) -> Workflow:
         """构建工作流，在此阶段实例化所有 Block 并创建 Wire"""
@@ -470,8 +398,7 @@ class WorkflowBuilder:
         return Workflow(name=self.name, blocks=blocks, wires=wires, id=self.id, config=self.config)
     
     def set_config(self, config: WorkflowConfig):
-        self.config = config
-        return self
+        pass
 
     def force_connect(
         self,
@@ -485,16 +412,7 @@ class WorkflowBuilder:
 
     def _find_parallel_nodes(self, start_node: Node) -> List[Node]:
         """查找所有并行节点"""
-        parallel_nodes: List[Node] = []
-        current = start_node
-        while current:
-            if current.is_parallel:
-                parallel_nodes.extend(current.parallel_nodes)
-            if current.next_nodes:
-                current = current.next_nodes[0]
-            else:
-                break
-        return parallel_nodes
+        pass
 
     def update_position(self, name: str, position: Dict[str, int]):
         """更新节点的位置"""
@@ -503,64 +421,7 @@ class WorkflowBuilder:
 
     def save_to_yaml(self, file_path: str, container: DependencyContainer):
         """将工作流保存为 YAML 格式"""
-        registry: BlockRegistry = container.resolve(BlockRegistry)
-        yaml = YAML()
-        yaml.indent(mapping=2, sequence=4, offset=2)
-        yaml.width = 4096
-        workflow_data: Dict[str, Any] = {
-            "name": self.name,
-            "description": self.description,
-            "blocks": [],
-            "config": self.config.model_dump(),
-        }
-
-        def serialize_node(node: Node) -> dict:
-            block_data: Dict[str, Any] = {
-                "type": registry.get_block_type_name(node.spec.block_class),
-                "name": node.name,
-                "params": node.spec.kwargs,
-                "position": node.position,
-            }
-
-            if node.is_parallel:
-                block_data["parallel"] = True
-
-            # 添加连接信息
-            connected_to: List[Dict[str, Any]] = []
-            for wire in self.wire_specs:
-                if wire[0] == node.name:
-                    # 使用 block.name 查找目标节点
-                    target_node = next(
-                        (
-                            n
-                            for n in self.nodes_by_name.values()
-                            if n.name == wire[2]
-                        ),
-                        None,
-                    )
-                    if target_node:  # 只在找到目标节点时添加连接
-                        connected_to.append(
-                            {
-                                "target": target_node.name,
-                                "mapping": {
-                                    "from": wire[1],
-                                    "to": wire[3],
-                                },
-                            }
-                        )
-            if connected_to:
-                block_data["connected_to"] = connected_to
-            return block_data
-
-        # 序列化所有节点
-        for node in self.nodes_by_name.values():
-            workflow_data["blocks"].append(serialize_node(node))
-
-        # 保存到文件
-        with open(file_path, "w", encoding="utf-8") as f:
-            yaml.dump(workflow_data, f)
-
-        return self
+        pass
 
     @classmethod
     def load_from_yaml(

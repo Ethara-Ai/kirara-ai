@@ -196,8 +196,7 @@ class MCPServer:
         Returns:
             工具调用结果
         """
-        assert self.session is not None
-        return await self.session.call_tool(tool_name, tool_args)
+        pass
     
     async def complete(self, prompt: str, tool_args: dict):
         """
@@ -210,8 +209,7 @@ class MCPServer:
         Returns:
             补全结果
         """
-        assert self.session is not None
-        return await self.session.complete(types.PromptReference(name=prompt, type="ref/prompt"), tool_args)
+        pass
     
     # 提示词相关方法
     
@@ -226,8 +224,7 @@ class MCPServer:
         Returns:
             提示词内容
         """
-        assert self.session is not None
-        return await self.session.get_prompt(prompt_name, prompt_args)
+        pass
     
     async def list_prompts(self) -> types.ListPromptsResult:
         """获取可用提示词列表"""
@@ -243,8 +240,7 @@ class MCPServer:
     
     async def list_resource_templates(self) -> types.ListResourceTemplatesResult:
         """获取可用资源模板列表"""
-        assert self.session is not None
-        return await self.session.list_resource_templates()
+        pass
     
     async def read_resource(self, uri: str) -> types.ReadResourceResult:
         """
@@ -256,8 +252,7 @@ class MCPServer:
         Returns:
             资源内容
         """
-        assert self.session is not None
-        return await self.session.read_resource(AnyUrl(uri))
+        pass
     
     async def subscribe_resource(self, uri: str) -> types.EmptyResult:
         """
@@ -269,8 +264,7 @@ class MCPServer:
         Returns:
             订阅结果
         """
-        assert self.session is not None
-        return await self.session.subscribe_resource(AnyUrl(uri))
+        pass
     
     async def unsubscribe_resource(self, uri: str) -> types.EmptyResult:
         """
@@ -282,8 +276,7 @@ class MCPServer:
         Returns:
             取消订阅结果
         """
-        assert self.session is not None
-        return await self.session.unsubscribe_resource(AnyUrl(uri))
+        pass
     
     async def message_handler_callback(
             self,
@@ -296,11 +289,7 @@ class MCPServer:
         Args:
             message: 请求响应器或通知或异常
         """
-        if self.message_handler is None:
-            logger.warning(f"MCP客户端接收到服务器{self.server_config.id}的通知，但未对其进行处理: {message}")
-            await anyio.lowlevel.checkpoint()
-            return
-        await self.message_handler(message)
+        pass
 
     async def list_client_roots_callback(self, ctx) -> types.ListRootsResult | types.ErrorData:
         """
@@ -316,8 +305,7 @@ class MCPServer:
         raise NotImplementedError("list_client_roots_callback 未实现")
 
     async def send_ping(self) -> None:
-        assert self.session is not None
-        await self.session.send_ping()
+        pass
 
     async def send_notification(self, notification: types.ClientNotification) -> None:
         """
@@ -328,8 +316,7 @@ class MCPServer:
         Args:
             notification: 客户端通知
         """
-        assert self.session is not None
-        await self.session.send_notification(notification)
+        pass
 
     async def sampling_callback(self):
         """

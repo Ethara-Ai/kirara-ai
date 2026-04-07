@@ -62,21 +62,11 @@ class TelegramAdapter(IMAdapter, UserProfileAdapter, EditStateAdapter, BotProfil
 
     async def command_start(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
         """处理 /start 命令"""
-        if update.message:
-            await update.message.reply_text("Welcome! I am ready to receive your messages.")
+        pass
 
     async def handle_message(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
         """处理接收到的消息"""
-        # 将 Telegram 消息转换为 Message 对象
-        if not update.message:
-            return
-        message = await self.convert_to_message(update)
-        try:
-            await self.dispatcher.dispatch(self, message)
-        except Exception as e:
-            await update.message.reply_text(
-                f"Workflow execution failed, please try again later: {str(e)}"
-            )
+        pass
 
     async def convert_to_message(self, raw_message: Update) -> IMMessage:
         """
@@ -188,50 +178,7 @@ class TelegramAdapter(IMAdapter, UserProfileAdapter, EditStateAdapter, BotProfil
         :param message: 要发送的消息对象。
         :param recipient: 接收消息的目标对象，这里应该是 chat_id。
         """
-        if recipient.chat_type == ChatType.C2C:
-            chat_id = recipient.user_id
-        elif recipient.chat_type == ChatType.GROUP:
-            assert recipient.group_id
-            chat_id = recipient.group_id
-        else:
-            raise ValueError(f"Unsupported chat type: {recipient.chat_type}")
-
-        for element in message.message_elements:
-            if isinstance(element, TextMessage):
-                await self.application.bot.send_chat_action(
-                    chat_id=chat_id, action="typing"
-                )
-                text = markdownify(element.text)
-                # 如果是非首条消息，适当停顿，模拟打字
-                if message.message_elements.index(element) > 0:
-                    # 停顿通常和字数有关，但是会带一些随机
-                    duration = max(len(element.text) * 0.1, 1) + random.uniform(0, 1) * 0.1
-                    await asyncio.sleep(duration)
-                await self.application.bot.send_message(
-                    chat_id=chat_id, text=text, parse_mode="MarkdownV2"
-                )
-
-            elif isinstance(element, ImageMessage):
-                await self.application.bot.send_chat_action(
-                    chat_id=chat_id, action="upload_photo"
-                )
-                await self.application.bot.send_photo(
-                    chat_id=chat_id, photo=await element.get_data(), parse_mode="MarkdownV2"
-                )
-            elif isinstance(element, VoiceMessage):
-                await self.application.bot.send_chat_action(
-                    chat_id=chat_id, action="upload_voice"
-                )
-                await self.application.bot.send_voice(
-                    chat_id=chat_id, voice=await element.get_data(), parse_mode="MarkdownV2"
-                )
-            elif isinstance(element, VideoMessage):
-                await self.application.bot.send_chat_action(
-                    chat_id=chat_id, action="upload_video"
-                )
-                await self.application.bot.send_video(
-                    chat_id=chat_id, video=await element.get_data(), parse_mode="MarkdownV2"
-                )    
+        pass
 
     async def start(self):
         """启动 Bot"""
@@ -263,30 +210,7 @@ class TelegramAdapter(IMAdapter, UserProfileAdapter, EditStateAdapter, BotProfil
         :param chat_sender: 对话的发送者
         :param is_editing: True 表示正在编辑，False 表示取消编辑状态
         """
-        action = "typing" if is_editing else "cancel"
-        chat_id = (
-            chat_sender.user_id
-            if chat_sender.chat_type == ChatType.C2C
-            else chat_sender.group_id
-        )
-        if not chat_id:
-            raise ValueError("Unable to get chat_id")
-
-        try:
-            self.logger.debug(
-                f"Setting chat editing state to {is_editing} for chat_id {chat_id}"
-            )
-            if is_editing:
-                await self.application.bot.send_chat_action(
-                    chat_id=chat_id, action=action
-                )
-            else:
-                # 取消编辑状态时发送一个空操作
-                await self.application.bot.send_chat_action(
-                    chat_id=chat_id, action=action
-                )
-        except Exception as e:
-            self.logger.warning(f"Failed to set chat editing state: {str(e)}")
+        pass
 
     @lru_cache(maxsize=10)
     async def _cached_get_chat(self, user_id):
@@ -295,7 +219,7 @@ class TelegramAdapter(IMAdapter, UserProfileAdapter, EditStateAdapter, BotProfil
         :param user_id: 用户ID
         :return: 用户对象
         """
-        return await self.application.bot.get_chat(user_id)
+        pass
 
     async def query_user_profile(self, chat_sender: ChatSender) -> UserProfile:
         """
@@ -303,29 +227,7 @@ class TelegramAdapter(IMAdapter, UserProfileAdapter, EditStateAdapter, BotProfil
         :param chat_sender: 用户的聊天发送者信息
         :return: 用户资料
         """
-        try:
-            # 获取用户 ID
-            user_id = chat_sender.user_id
-            # 获取用户对象（使用缓存）
-            user = await self._cached_get_chat(user_id)
-
-            # 构建用户资料
-            profile = UserProfile(  # type: ignore
-                user_id=str(user_id),
-                username=user.username,
-                display_name=get_display_name(user),
-                full_name=f"{user.first_name or ''} {user.last_name or ''}".strip(),
-                avatar_url=None,  # Telegram 需要额外处理获取头像
-            )
-
-            return profile
-
-        except Exception as e:
-            self.logger.warning(f"Failed to query user profile: {str(e)}")
-            # 返回部分信息
-            return UserProfile(  # type: ignore
-                user_id=str(chat_sender.user_id), display_name=chat_sender.display_name
-            )
+        pass
 
     async def get_bot_profile(self) -> Optional[UserProfile]:
         """

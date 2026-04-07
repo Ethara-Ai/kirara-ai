@@ -103,38 +103,14 @@ class LLMManager:
         卸载指定的后端
         :param backend_name: 后端名称
         """
-        backend = next(
-            (b for b in self.config.llms.api_backends if b.name == backend_name), None
-        )
-        if not backend:
-            raise ValueError(f"Backend {backend_name} not found in config")
-        
-        backend_adapter = self.backends.get(backend_name)
-
-        if not backend_adapter:
-            raise ValueError(f"Backend {backend_name} not found")
-
-        # 从所有模型中移除这个后端的适配器
-        all_models = list(self.active_backends.keys())
-        for model in all_models:
-            if backend_adapter in self.active_backends[model]:
-                self.active_backends[model].remove(backend_adapter)
-            if len(self.active_backends[model]) == 0:
-                self.active_backends.pop(model)
-                # 清理模型信息
-                if model in self.model_info:
-                    self.model_info.pop(model)
-                    
-        backend_adapter = self.backends.pop(backend_name)
-        self.event_bus.post(LLMAdapterUnloaded(backend_name=backend_name, adapter=backend_adapter))
+        pass
 
     async def reload_backend(self, backend_name: str):
         """
         重新加载指定的后端
         :param backend_name: 后端名称
         """
-        await self.unload_backend(backend_name)
-        self.load_backend(backend_name)
+        pass
 
     def is_backend_available(self, backend_name: str) -> bool:
         """
@@ -142,21 +118,7 @@ class LLMManager:
         :param backend_name: 后端名称
         :return: 后端是否可用
         """
-        backend = next(
-            (b for b in self.config.llms.api_backends if b.name == backend_name), None
-        )
-        if not backend:
-            return False
-
-        if not backend.enable:
-            return False
-
-        # 检查后端的所有模型是否都有可用的适配器
-        for model_config in backend.models:
-            model_id = model_config.id
-            if model_id not in self.active_backends or len(self.active_backends[model_id]) == 0:
-                return False
-        return True
+        pass
 
     def get(self, backend_name: str) -> Optional[LLMBackendAdapter]:
         """
@@ -172,14 +134,7 @@ class LLMManager:
         :param model_id: 模型ID
         :return: LLM适配器实例,如果没有找到则返回None
         """
-        if model_id not in self.active_backends:
-            return None
-
-        backends = self.active_backends[model_id]
-        if not backends:
-            return None
-        # TODO: 后续考虑支持更多的选择策略
-        return random.choice(backends)
+        pass
     
     def get_supported_models(self, model_type: ModelType, ability: ModelAbility) -> List[str]:
         """
@@ -187,12 +142,7 @@ class LLMManager:
         :param ability: 指定的能力
         :return: 支持的模型ID列表
         """
-        return [
-            model_id
-            for model_id, model_config in self.model_info.items()
-            if model_config.type == model_type.value
-            and ability.is_capable(model_config.ability)
-        ]
+        pass
 
     @deprecated("请使用 get_supported_models 方法")
     def get_llm_id_by_ability(self, ability: ModelAbility) -> Optional[str]:
@@ -202,8 +152,7 @@ class LLMManager:
         :param ability: 指定的能力
         :return: 符合要求的模型ID，如果没有找到则返回None
         """
-        supported_models = self.get_supported_models(ModelType.LLM, ability)
-        return None if not supported_models else random.choice(supported_models)
+        pass
     
     def get_models_by_ability(self, model_type: ModelType, ability: ModelAbility) -> Optional[str]:
         """
@@ -212,10 +161,7 @@ class LLMManager:
         :param ability: 指定的能力
         :return: 随机选择的模型ID，如果没有找到则返回None
         """
-        supported_models = self.get_supported_models(model_type, ability)
-        if not supported_models:
-            return None
-        return random.choice(supported_models)
+        pass
 
     def get_models_by_type(self, model_type: ModelType) -> List[str]:
         """
@@ -223,7 +169,4 @@ class LLMManager:
         :param model_type: 模型类型
         :return: 该类型的模型ID列表
         """
-        return [
-            model_id for model_id, config in self.model_info.items()
-            if config.type == model_type.value
-        ]
+        pass

@@ -16,11 +16,7 @@ class ChatType(Enum):
         raise ValueError(f"Invalid chat type: {value}")
     
     def to_str(self) -> str:
-        if self == self.C2C:
-            return "私聊"
-        elif self == self.GROUP:
-            return "群聊"
-        raise ValueError(f"Invalid chat type: {self}")
+        pass
 
 @dataclass
 class ChatSender:

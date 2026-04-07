@@ -49,28 +49,7 @@ class Inject:
         @wraps(func)
         def wrapper(*args, **kwargs):
             # 获取函数的参数签名
-            sig = signature(func)
-            # 检查是否有 DependencyContainer 对象作为参数传递进来
-            container_param = self.find_container(args, kwargs)
-            # 如果有 DependencyContainer 对象，则将其作为 self.container
-            if container_param:
-                self.container = container_param
-
-            # 遍历参数，注入依赖
-            bound_args = sig.bind_partial(*args, **kwargs)
-            bound_args.apply_defaults()
-            for name, param in sig.parameters.items():
-                if (
-                    param.annotation != param.empty
-                    and name not in kwargs
-                    and self.container
-                ):
-                    bound_args.arguments[name] = self.container.resolve(
-                        param.annotation
-                    )
-
-            # 调用实际的函数
-            return func(*bound_args.args, **bound_args.kwargs)
+            pass
 
         return wrapper
 
@@ -84,12 +63,11 @@ class Inject:
 
         # 定义默认的 setter 方法 (使用实例属性存储值)
         def default_fset(_self, value):
-            setattr(_self, backing_name, value)
+            pass
 
         # 定义默认的 deleter 方法 (使用实例属性存储值)
         def default_fdel(_self):
-            if hasattr(_self, backing_name):
-                delattr(_self, backing_name)
+            pass
 
         # 如果已有属性，使用其方法，否则使用默认方法
         if prop:
@@ -105,11 +83,7 @@ class Inject:
         @wraps(fget)
         def new_fget(_self):
             # 获取 property 的返回值
-            if self.container and isinstance(injecting_type, type) and self.container.has(injecting_type):
-                # 如果返回值是一个类型，尝试从 container 中解析
-                return self.container.resolve(injecting_type)
-            else:
-                return default_fget(_self)
+            pass
 
         # 返回新的 property
         return property(new_fget, fset, fdel)

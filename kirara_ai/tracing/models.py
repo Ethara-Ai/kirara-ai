@@ -49,36 +49,7 @@ class LLMRequestTrace(TraceRecord):
     
     def update_from_event(self, event: TraceEvent) -> None:
         """从事件更新记录"""
-        if isinstance(event, LLMRequestStartEvent):
-            self.trace_id = event.trace_id
-            self.model_id = event.model_id
-            self.backend_name = event.backend_name
-            self.request_time = datetime.fromtimestamp(event.start_time)
-            self.status = "pending"
-            if event.request:
-                self.request = event.request.model_dump()
-        
-        elif isinstance(event, LLMRequestCompleteEvent):
-            self.response_time = datetime.fromtimestamp(event.end_time)
-            self.duration = event.duration
-            self.status = "success"
-
-            # 记录令牌使用情况
-            if event.response and event.response.usage:
-                self.prompt_tokens = event.response.usage.prompt_tokens
-                self.completion_tokens = event.response.usage.completion_tokens
-                self.total_tokens = event.response.usage.total_tokens
-                self.cached_tokens = event.response.usage.cached_tokens
-            
-            # 记录响应内容
-            if event.response:
-                self.response = event.response.model_dump()
-        
-        elif isinstance(event, LLMRequestFailEvent):
-            self.response_time = datetime.fromtimestamp(event.end_time)
-            self.duration = event.duration
-            self.error = event.error
-            self.status = "failed"
+        pass
     
     def to_dict(self) -> Dict[str, Any]:
         """将记录转换为基本字典，用于JSON序列化"""
@@ -100,29 +71,24 @@ class LLMRequestTrace(TraceRecord):
     
     def to_detail_dict(self) -> Dict[str, Any]:
         """将记录转换为详细字典，包含请求和响应内容"""
-        result = self.to_dict()
-        result["request"] = self.request
-        result["response"] = self.response
-        return result
+        pass
     
     @property
     def request(self) -> Optional[Dict[str, Any]]:
         """获取请求内容"""
-        return json.loads(self.request_json) if self.request_json else None  # type: ignore
+        pass
     
     @request.setter
     def request(self, value: Any):
         """设置请求内容"""
-        if value:
-            self.request_json = json.dumps(value, ensure_ascii=False, default=str)
+        pass
     
     @property
     def response(self) -> Optional[Dict[str, Any]]:
         """获取响应内容"""
-        return json.loads(self.response_json) if self.response_json else None  # type: ignore
+        pass
     
     @response.setter
     def response(self, value: Any):
         """设置响应内容"""
-        if value:
-            self.response_json = json.dumps(value, ensure_ascii=False, default=str)
+        pass

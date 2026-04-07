@@ -28,7 +28,7 @@ class RegexMatchRule(DispatchRule):
         return bool(self.pattern.search(message.content))
 
     def get_config(self) -> RegexRuleConfig:
-        return RegexRuleConfig(pattern=self.pattern.pattern)
+        pass
 
     @classmethod
     def from_config(cls, config: RegexRuleConfig, workflow_registry: WorkflowRegistry, workflow_id: str) -> "RegexMatchRule":
@@ -58,7 +58,7 @@ class PrefixMatchRule(DispatchRule):
         )
 
     def get_config(self) -> PrefixRuleConfig:
-        return PrefixRuleConfig(prefix=self.prefix)
+        pass
 
     @classmethod
     def from_config(cls, config: PrefixRuleConfig, workflow_registry: WorkflowRegistry, workflow_id: str) -> "PrefixMatchRule":
@@ -82,7 +82,7 @@ class KeywordMatchRule(DispatchRule):
         return any(keyword in message.content for keyword in self.keywords)
 
     def get_config(self) -> KeywordRuleConfig:
-        return KeywordRuleConfig(keywords=self.keywords)
+        pass
 
     @classmethod
     def from_config(cls, config: KeywordRuleConfig, workflow_registry: WorkflowRegistry, workflow_id: str) -> "KeywordMatchRule":
@@ -101,7 +101,7 @@ class BotMentionMatchRule(DispatchRule):
         return any(isinstance(element, MentionElement) and element.target == bot_sender for element in message.message_elements)
 
     def get_config(self) -> RuleConfig: 
-        return RuleConfig()
+        pass
 
     @classmethod
     def from_config(cls, config: RuleConfig, workflow_registry: WorkflowRegistry, workflow_id: str) -> "BotMentionMatchRule":

@@ -51,45 +51,33 @@ class TracingManager:
 
     def get_tracer(self, name: str) -> Optional[TracerBase]:
         """获取指定名称的追踪器"""
-        return self.tracers.get(name)
+        pass
 
     def get_all_tracers(self) -> Dict[str, TracerBase]:
         """获取所有追踪器"""
-        return self.tracers.copy()
+        pass
 
     def get_tracer_types(self) -> List[str]:
         """获取所有追踪器类型"""
-        return list(self.tracers.keys())
+        pass
 
     def publish_event(self, event: TraceEvent):
         """发布追踪事件"""
-        self.event_bus.post(event)
+        pass
 
     # WebSocket相关方法
     def register_ws_client(self, tracer_name: str) -> asyncio.Queue:
         """为指定追踪器注册WebSocket客户端"""
-        if tracer := self.tracers.get(tracer_name):
-            return tracer.register_ws_client()
-        else:
-            raise ValueError(f"Tracer {tracer_name} not found")
+        pass
     def unregister_ws_client(self, tracer_name: str, queue: asyncio.Queue):
         """从指定追踪器注销WebSocket客户端"""
-        if tracer := self.tracers.get(tracer_name):
-            tracer.unregister_ws_client(queue)
-        else:
-            raise ValueError(f"Tracer {tracer_name} not found")
+        pass
 
     # 通用追踪操作方法
     def get_recent_traces(self, tracer_name: str, limit: int = 100) -> List[TraceRecord]:
         """获取指定追踪器的最近追踪记录"""
-        if tracer := self.get_tracer(tracer_name):
-            return tracer.get_recent_traces(limit)
-        else:
-            raise ValueError(f"Tracer {tracer_name} not found")
+        pass
 
     def get_trace_by_id(self, tracer_name: str, trace_id: str) -> Optional[TraceRecord]:
         """获取指定追踪器的特定追踪记录"""
-        if tracer := self.get_tracer(tracer_name):
-            return tracer.get_trace_by_id(trace_id)
-        else:
-            raise ValueError(f"Tracer {tracer_name} not found")
+        pass

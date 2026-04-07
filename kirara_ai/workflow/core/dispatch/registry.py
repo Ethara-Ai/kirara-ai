@@ -33,11 +33,11 @@ class DispatchRuleRegistry:
 
     def get_rule(self, rule_id: str) -> Optional[CombinedDispatchRule]:
         """获取指定ID的规则"""
-        return self.rules.get(rule_id)
+        pass
 
     def get_all_rules(self) -> List[CombinedDispatchRule]:
         """获取所有已注册的规则"""
-        return list(self.rules.values())
+        pass
 
     def get_active_rules(self) -> List[CombinedDispatchRule]:
         """获取所有已启用的规则，按优先级降序排序"""
@@ -46,45 +46,25 @@ class DispatchRuleRegistry:
 
     def create_rule(self, rule: CombinedDispatchRule) -> CombinedDispatchRule:
         """创建并注册一个新规则"""
-        # 获取工作流构建器
-        workflow_builder = self.workflow_registry.get(rule.workflow_id)
-        if not workflow_builder:
-            raise ValueError(f"Workflow {rule.workflow_id} not found")
-
-        # 注册规则
-        self.register(rule)
-        return rule
+        pass
 
     def update_rule(
         self, rule_id: str, rule: CombinedDispatchRule
     ) -> CombinedDispatchRule:
         """更新现有规则"""
-        if rule_id not in self.rules:
-            raise ValueError(f"Rule {rule_id} not found")
-
-        # 更新规则
-        self.register(rule)
-        return rule
+        pass
 
     def delete_rule(self, rule_id: str):
         """删除规则"""
-        if rule_id not in self.rules:
-            raise ValueError(f"Rule {rule_id} not found")
-        del self.rules[rule_id]
+        pass
 
     def enable_rule(self, rule_id: str):
         """启用规则"""
-        rule = self.get_rule(rule_id)
-        if not rule:
-            raise ValueError(f"Rule {rule_id} not found")
-        rule.enabled = True
+        pass
 
     def disable_rule(self, rule_id: str):
         """禁用规则"""
-        rule = self.get_rule(rule_id)
-        if not rule:
-            raise ValueError(f"Rule {rule_id} not found")
-        rule.enabled = False
+        pass
 
     def _convert_old_rule(self, rule_data: Dict[str, Any]) -> CombinedDispatchRule:
         """将旧版本规则数据转换为新版本格式"""
@@ -157,20 +137,7 @@ class DispatchRuleRegistry:
 
     def save_rules(self, rules_dir: Optional[str] = None):
         """保存所有规则到文件"""
-        rules_dir = rules_dir or self.rules_dir
-        if not os.path.exists(rules_dir):
-            os.makedirs(rules_dir)
-
-        yaml = YAML()
-        yaml.default_flow_style = False
-
-        # 保存规则
-        rules_data = [rule.dict() for rule in self.rules.values()]
-
-        # 保存到文件
-        file_path = os.path.join(rules_dir, "rules.yaml")
-        with open(file_path, "w", encoding="utf-8") as f:
-            yaml.dump(rules_data, f)
+        pass
 
 # 注册所有规则类型
 DispatchRule.register_rule_type(RegexMatchRule)
